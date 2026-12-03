@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UI Motion Studio Pro — App 2 • CapCut Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Great+Vibes&family=Montserrat:wght@500;700;800;900&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f17;
+      --panel: #151824;
+      --panel-2: #1c2030;
+      --border: #2a3045;
+      --text: #eef1f8;
+      --muted: #8e97b2;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      flex-shrink: 0;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .brand-badge {
+      background: linear-gradient(135deg, #00b4d8, #7c5cff);
+      color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    button, select, input, textarea { font-family: inherit; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: #23283d; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #5b3df5); border-color: transparent; color: #fff; }
+    .btn-cyan { background: linear-gradient(135deg, #00b4d8, #0077b6); border-color: transparent; color: #fff; }
+    .btn-primary:hover, .btn-cyan:hover { filter: brightness(1.1); }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 330px 1fr 350px;
+      min-height: 0;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar-right { border-right: none; border-left: 1px solid var(--border); }
+    .section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--accent-2);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .widget-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .widget-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 8px; cursor: pointer; text-align: left; color: var(--text); transition: 0.15s;
+    }
+    .widget-card:hover { border-color: var(--accent); }
+    .widget-card.active { border-color: var(--accent-2); background: rgba(0, 212, 255, 0.1); }
+    .w-name { font-size: 11.5px; font-weight: 700; margin-bottom: 2px; }
+    .w-desc { font-size: 10px; color: var(--muted); line-height: 1.25; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    label {
+      font-size: 11px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    label span.val { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type="text"], input[type="number"], select, textarea {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 6px 8px; font-size: 12px; width: 100%;
+    }
+    textarea { resize: vertical; min-height: 60px; line-height: 1.35; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="color"] {
+      width: 100%; height: 28px; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--bg); padding: 2px; cursor: pointer;
+    }
+
+    /* Icon picker */
+    .icon-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+    .icon-chip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 6px; font-size: 13px; cursor: pointer; transition: 0.12s;
+    }
+    .icon-chip:hover { border-color: var(--accent-2); transform: scale(1.08); }
+
+    /* Stage */
+    .stage-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; position: relative;
+      background: radial-gradient(circle at center, #181c2b 0%, #0b0d14 100%);
+      overflow: hidden;
+    }
+    .stage-toolbar {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 11px;
+    }
+    .swatch {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border);
+      cursor: pointer; transition: 0.12s; flex-shrink: 0;
+    }
+    .swatch:hover { transform: scale(1.15); border-color: #fff; }
+    .swatch.active { border-color: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+    .swatch-checker {
+      background-image:
+        linear-gradient(45deg, #444 25%, transparent 25%),
+        linear-gradient(-45deg, #444 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #444 75%),
+        linear-gradient(-45deg, transparent 75%, #444 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      background-color: #222;
+    }
+
+    .canvas-stage-box {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+    .canvas-container {
+      position: relative;
+      max-height: 100%;
+      max-width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+      border: 1px solid var(--border);
+      cursor: grab;
+    }
+    .canvas-container:active { cursor: grabbing; }
+    .bg-checker {
+      background-image:
+        linear-gradient(45deg, #1e2230 25%, transparent 25%),
+        linear-gradient(-45deg, #1e2230 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e2230 75%),
+        linear-gradient(-45deg, transparent 75%, #1e2230 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #141722;
+    }
+    canvas#previewCanvas { width: 100%; height: 100%; display: block; }
+
+    .safe-guides { position: absolute; inset: 0; pointer-events: none; display: none; }
+    .safe-guides.visible { display: block; }
+    .safe-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 12%;
+      border-bottom: 1px dashed rgba(255,92,122,0.6);
+      background: rgba(255,92,122,0.08); font-size: 10px; color: #ff8fa3; padding: 3px 8px;
+    }
+    .safe-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 20%;
+      border-top: 1px dashed rgba(255,92,122,0.6);
+      background: rgba(255,92,122,0.08); font-size: 10px; color: #ff8fa3; padding: 3px 8px;
+    }
+    .safe-center {
+      position: absolute; top: 30%; bottom: 30%; left: 15%; right: 15%;
+      border: 1px dashed rgba(0,212,255,0.35); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: rgba(0,212,255,0.65);
+    }
+
+    .scrub-bar {
+      margin-top: 8px; width: 380px; max-width: 95%;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px; font-size: 11px;
+    }
+    .status-toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--panel-2); border: 1px solid var(--accent-2); color: var(--text);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 99;
+    }
+    .status-toast.show { opacity: 1; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #2e344b; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="./index.html" class="btn" style="text-decoration:none;padding:4px 8px;font-size:11px" title="Về trang chủ App của ĐoànNV">🏠 Trang chủ</a>
+      <span>UI Motion Studio Pro</span>
+      <span class="brand-badge">App 2 • 20 Hiệu ứng CapCut</span>
+      <a href="./Studio_Text_CapCut.html" class="btn" style="text-decoration:none;padding:4px 8px;font-size:11px" title="Chuyển sang App 1">⇄ App 1 (Text)</a>
+    </div>
+    <div class="header-actions">
+      <select id="aspectSelect" style="width:auto;padding:5px 8px;font-size:11.5px;font-weight:600" onchange="changeAspect(this.value)">
+        <option value="9:16">9:16 (1080×1920) TikTok/Reels</option>
+        <option value="16:9">16:9 (1920×1080) YouTube</option>
+        <option value="1:1">1:1 (1080×1080) Vuông</option>
+        <option value="4:5">4:5 (1080×1350) Feed FB/IG</option>
+        <option value="3:4">3:4 (1080×1440) Dọc vừa</option>
+      </select>
+      <button class="btn" onclick="playAnimation()">▶ Phát</button>
+      <button class="btn" onclick="saveJSON()">💾 Lưu</button>
+      <button class="btn" onclick="document.getElementById('loadJsonInput').click()">📂 Nạp</button>
+      <input type="file" id="loadJsonInput" accept=".json" style="display:none" onchange="loadJSON(event)" />
+      <button class="btn btn-primary" onclick="exportPNG()">⬇ Xuất PNG</button>
+      <button class="btn btn-cyan" id="btnExportWebm" onclick="exportWebM()">🎬 Xuất WebM</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+      <div class="section">
+        <div class="section-title">1. Chọn Hiệu ứng (20 Mẫu)</div>
+        <div class="widget-grid" id="widgetGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">2. Nội dung &amp; Icon Hiệu ứng</div>
+        <div id="dynamicFields"></div>
+        <div class="field" id="iconPickerWrap">
+          <label>Chọn nhanh Icon (bấm để chèn vào ô Icon chính)</label>
+          <div class="icon-bar" id="iconBar"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">3. Nội dung bổ sung (Tự thêm)</div>
+        <div class="field">
+          <label>Nhãn trên Widget (Extra Header / Tag)</label>
+          <input type="text" id="extraTop" placeholder="VD: BƯỚC QUAN TRỌNG, MẸO HAY..." oninput="setCommon('extraTop', this.value)" />
+        </div>
+        <div class="field">
+          <label>Ghi chú dưới Widget (Extra Footer)</label>
+          <input type="text" id="extraBottom" placeholder="VD: Lưu lại để áp dụng ngay!" oninput="setCommon('extraBottom', this.value)" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Cỡ chữ bổ sung <span class="val" id="valExtraSize">30</span></label>
+            <input type="range" id="extraSize" min="18" max="64" oninput="setCommon('extraSize', +this.value)" />
+          </div>
+          <div class="field">
+            <label>Màu chữ bổ sung</label>
+            <input type="color" id="extraColor" oninput="setCommon('extraColor', this.value)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER STAGE -->
+    <div class="stage-wrap">
+      <div class="stage-toolbar">
+        <span>Nền:</span>
+        <div class="swatch swatch-checker active" title="Trong suốt" onclick="setStageBg('transparent', this)"></div>
+        <div class="swatch" style="background:#07070b" title="Đen tuyền" onclick="setStageBg('#07070b', this)"></div>
+        <div class="swatch" style="background:#1e113a" title="Tím Studio" onclick="setStageBg('#1e113a', this)"></div>
+        <div class="swatch" style="background:#0c192c" title="Xanh Navy" onclick="setStageBg('#0c192c', this)"></div>
+        <div class="swatch" style="background:#0b241e" title="Xanh Rừng" onclick="setStageBg('#0b241e', this)"></div>
+        <div class="swatch" style="background:#2a0c16" title="Đỏ Rượu" onclick="setStageBg('#2a0c16', this)"></div>
+        <div class="swatch" style="background:#f1f5f9" title="Trắng Sáng" onclick="setStageBg('#f1f5f9', this)"></div>
+        <input type="color" id="customStageColor" value="#1e113a" title="Tùy chọn màu nền theo bảng màu" style="width:26px;height:22px;padding:0;border-radius:4px" oninput="setStageBg(this.value, null)" />
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;color:var(--text)">
+          <input type="checkbox" id="chkExportWithBg" onchange="setCommon('exportWithBg', this.checked)" /> Xuất kèm nền
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;color:var(--text)">
+          <input type="checkbox" checked onchange="toggleGuides(this.checked)" /> Safe Zone
+        </label>
+      </div>
+
+      <div class="canvas-stage-box">
+        <div class="canvas-container bg-checker" id="canvasContainer" style="aspect-ratio: 9 / 16; height: 100%;">
+          <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+          <div class="safe-guides visible" id="safeGuides">
+            <div class="safe-top">Safe Zone Trên (12%)</div>
+            <div class="safe-center">Vùng chủ thể</div>
+            <div class="safe-bottom">Safe Zone Dưới (20%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrub-bar">
+        <span>Tiến độ:</span>
+        <input type="range" id="scrubRange" min="0" max="100" value="85" oninput="scrubProgress(+this.value / 100)" />
+        <span id="scrubVal">85%</span>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="sidebar sidebar-right">
+      <div class="section">
+        <div class="section-title">4. Vị trí &amp; Tỉ lệ</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Vị trí X <span class="val" id="valPosX">540</span></label>
+            <input type="range" id="posX" min="100" max="1820" oninput="setCommon('posX', +this.value)" />
+          </div>
+          <div class="field">
+            <label>Vị trí Y <span class="val" id="valPosY">520</span></label>
+            <input type="range" id="posY" min="100" max="1820" oninput="setCommon('posY', +this.value)" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Thu phóng <span class="val" id="valScale">100%</span></label>
+            <input type="range" id="scale" min="45" max="160" oninput="setCommon('scale', +this.value)" />
+          </div>
+          <div class="field">
+            <label>Độ mờ <span class="val" id="valOpacity">100%</span></label>
+            <input type="range" id="opacity" min="10" max="100" oninput="setCommon('opacity', +this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">5. Màu sắc &amp; Glassmorphism</div>
+        <div class="field-row-3">
+          <div class="field"><label>Màu nhấn</label><input type="color" id="accentColor" oninput="setCommon('accentColor', this.value)" /></div>
+          <div class="field"><label>Nền thẻ</label><input type="color" id="cardBgColor" oninput="setCommon('cardBgColor', this.value)" /></div>
+          <div class="field"><label>Màu chữ</label><input type="color" id="textColor" oninput="setCommon('textColor', this.value)" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Độ đục thẻ <span class="val" id="valCardAlpha">78%</span></label>
+            <input type="range" id="cardAlpha" min="0" max="100" oninput="setCommon('cardAlpha', +this.value)" />
+          </div>
+          <div class="field">
+            <label>Phát sáng Glow <span class="val" id="valGlow">22</span></label>
+            <input type="range" id="glow" min="0" max="50" oninput="setCommon('glow', +this.value)" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Bo góc <span class="val" id="valRadius">26</span></label>
+            <input type="range" id="radius" min="0" max="80" oninput="setCommon('radius', +this.value)" />
+          </div>
+          <div class="field">
+            <label>Font chữ</label>
+            <select id="fontFamily" onchange="setCommon('fontFamily', this.value)">
+              <option value="Be Vietnam Pro">Be Vietnam Pro</option>
+              <option value="Montserrat">Montserrat</option>
+              <option value="Playfair Display">Playfair Display</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">6. Thời lượng Animation</div>
+        <div class="field">
+          <label>Thời lượng xuất WebM <span class="val" id="valDuration">3.0s</span></label>
+          <input type="range" id="duration" min="1.5" max="8" step="0.5" oninput="setCommon('duration', +this.value)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    const ASPECTS = {
+      '9:16': { w: 1080, h: 1920, ratio: '9 / 16' },
+      '16:9': { w: 1920, h: 1080, ratio: '16 / 9' },
+      '1:1':  { w: 1080, h: 1080, ratio: '1 / 1' },
+      '4:5':  { w: 1080, h: 1350, ratio: '4 / 5' },
+      '3:4':  { w: 1080, h: 1440, ratio: '3 / 4' }
+    };
+
+    const QUICK_ICONS = ['✦','⚡','🔥','💡','✅','❤️','⭐','🚀','📌','🎬','🔔','💬','⚠️','🎯','💎','👍','🔍','🎙️','🎁','🛒'];
+
+    const WIDGETS = [
+      { id: 'toggle_list', name: '1. Toggle Switch', desc: 'Công tắc bật lần lượt' },
+      { id: 'progress_bar', name: '2. Progress Bar %', desc: 'Thanh tải % + tick' },
+      { id: 'step_cards', name: '3. Step Cards', desc: 'Các bước lấy nét theo thứ tự' },
+      { id: 'profile_card', name: '4. Profile Card', desc: 'Thẻ hồ sơ + follower' },
+      { id: 'stacked_notif', name: '5. Stacked Notif', desc: 'Thông báo xếp chồng' },
+      { id: 'growth_chart', name: '6. Growth Chart', desc: 'Biểu đồ chạy nét' },
+      { id: 'camera_rec', name: '7. Camera REC', desc: 'Khung ngắm + 1.5x' },
+      { id: 'cta_button', name: '8. Nút CTA + Chuột', desc: 'Bấm nút + icon bay' },
+      { id: 'magnifier', name: '9. Kính Lúp Soi Chữ', desc: 'Vòng tròn phóng to text' },
+      { id: 'countdown', name: '10. Đếm Ngược', desc: 'Vòng tròn đếm giây' },
+      { id: 'waveform', name: '11. Sóng Âm Thanh', desc: 'Audio visualizer podcast' },
+      { id: 'comment_bubble', name: '12. Comment Bật Lên', desc: 'Khung bình luận mạng XH' },
+      { id: 'poll_vote', name: '13. Thanh Bình Chọn', desc: 'Vote A vs B chạy %' },
+      { id: 'star_rating', name: '14. Đánh Giá Sao', desc: '5 sao sáng dần + điểm' },
+      { id: 'price_tag', name: '15. Thẻ Giá Ưu Đãi', desc: 'Giá cũ gạch → Giá mới' },
+      { id: 'search_bar', name: '16. Thanh Tìm Kiếm', desc: 'Gõ chữ từng ký tự' },
+      { id: 'toast_alert', name: '17. Banner Mẹo/Cảnh báo', desc: 'Thẻ thông báo trượt xuống' },
+      { id: 'live_badge', name: '18. Huy Hiệu LIVE', desc: 'Chấm đỏ LIVE + mắt xem' },
+      { id: 'quote_card', name: '19. Thẻ Trích Dẫn', desc: 'Quote nổi bật + tác giả' },
+      { id: 'keycap_btn', name: '20. Phím Tắt 3D', desc: 'Nút bấm bàn phím + mô tả' }
+    ];
+
+    let canvasW = 1080, canvasH = 1920;
+    let stageBgColor = 'transparent';
+
+    let state = {
+      aspect: '9:16',
+      widget: 'toggle_list',
+      posX: 540, posY: 960, scale: 100, opacity: 100,
+      accentColor: '#8b5cf6', cardBgColor: '#1e1438', textColor: '#ffffff',
+      cardAlpha: 78, glow: 22, radius: 26, fontFamily: 'Be Vietnam Pro',
+      duration: 3.0, exportWithBg: false,
+      extraTop: '', extraBottom: '', extraSize: 30, extraColor: '#e2e8f0',
+      // Icons & data
+      mainIcon: '✦', icon2: '⚡', icon3: '❤️',
+      toggleItems: 'Cắt khoảng lặng\nPhụ đề tự động\nÂm thanh',
+      progTitle: 'Đang xuất video', progStart: 0, progEnd: 100,
+      stepItems: 'Quay video | Một lần, không cần đẹp\nDán câu lệnh | AI tự dựng nhịp\nĐăng | Kéo vào CapCut là xong',
+      profHandle: '@kenhcuaban', profCount: 12892, profLabel: 'người theo dõi', profBtn: 'Đã theo dõi',
+      notif1Title: 'Claude', notif1Body: 'Phụ đề đã khớp giọng',
+      notif2Title: 'CapCut', notif2Body: 'Đã thêm 12 hiệu ứng',
+      chartValue: '168K', chartLabel: 'lượt xem', chartPoints: '18, 32, 28, 48, 44, 72, 92',
+      recZoomStart: 1.0, recZoomEnd: 1.5,
+      ctaText: 'Đã thích',
+      magText: 'Soi kỹ từng chi tiết',
+      countStart: 5, countLabel: 'GIÂY ĐẾM NGƯỢC',
+      waveTitle: 'Đang ghi âm Voice-over...', waveSub: 'Studio Mic • 48kHz',
+      cmtUser: '@minhanh.design', cmtText: 'Làm sao để chèn hiệu ứng này vào CapCut vậy ạ?',
+      pollA: 'Dùng FFmpeg tự động', pollPctA: 68, pollB: 'Chỉnh tay CapCut',
+      rateScore: '4.9', rateCount: '1.280 đánh giá', rateQuote: 'Rất dễ dùng và chuyên nghiệp!',
+      priceOld: '1.500.000đ', priceNew: '999.000đ', priceBadge: '-33%',
+      searchQuery: 'Cách edit video chuyên nghiệp',
+      alertTitle: 'MẸO QUAN TRỌNG', alertBody: 'Luôn chừa 20% vùng dưới cho nút TikTok',
+      liveLabel: 'LIVE', liveViewers: 1420,
+      quoteText: 'Video giữ chân người xem nhờ đổi nhịp hình mỗi 3–4 giây.', quoteAuthor: '— Kinh nghiệm dựng phim',
+      keyCap1: 'Ctrl', keyCap2: 'C', keyDesc: 'Sao chép nhanh hiệu ứng'
+    };
+
+    let avatarImg = null;
+    let progress = 0.85;
+    let animRaf = null;
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function init() {
+      const grid = document.getElementById('widgetGrid');
+      WIDGETS.forEach(w => {
+        const b = document.createElement('button');
+        b.className = 'widget-card' + (w.id === state.widget ? ' active' : '');
+        b.dataset.id = w.id;
+        b.innerHTML = `<div class="w-name">${w.name}</div><div class="w-desc">${w.desc}</div>`;
+        b.onclick = () => selectWidget(w.id);
+        grid.appendChild(b);
+      });
+
+      const ib = document.getElementById('iconBar');
+      QUICK_ICONS.forEach(ic => {
+        const span = document.createElement('button');
+        span.className = 'icon-chip';
+        span.textContent = ic;
+        span.onclick = () => {
+          state.mainIcon = ic;
+          const inp = document.getElementById('inpMainIcon');
+          if (inp) inp.value = ic;
+          render();
+        };
+        ib.appendChild(span);
+      });
+
+      syncCommonUI();
+      buildDynamicFields();
+      setupDrag();
+      document.fonts.ready.then(() => render());
+      render();
+    }
+
+    function changeAspect(val) {
+      state.aspect = val;
+      const cfg = ASPECTS[val];
+      canvasW = cfg.w;
+      canvasH = cfg.h;
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+
+      const container = document.getElementById('canvasContainer');
+      container.style.aspectRatio = cfg.ratio;
+      if (val === '16:9') {
+        container.style.height = 'auto';
+        container.style.width = '92%';
+      } else {
+        container.style.width = 'auto';
+        container.style.height = '100%';
+      }
+
+      document.getElementById('posX').max = canvasW - 80;
+      document.getElementById('posY').max = canvasH - 80;
+      state.posX = Math.round(canvasW / 2);
+      state.posY = Math.round(canvasH / 2);
+      syncCommonUI();
+      render();
+    }
+
+    function selectWidget(id) {
+      state.widget = id;
+      document.querySelectorAll('.widget-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === id);
+      });
+      buildDynamicFields();
+      playAnimation();
+    }
+
+    function syncCommonUI() {
+      ['posX','posY','scale','opacity','accentColor','cardBgColor','textColor','cardAlpha','glow','radius','fontFamily','duration','extraTop','extraBottom','extraSize','extraColor'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = state[id];
+      });
+      document.getElementById('aspectSelect').value = state.aspect;
+      document.getElementById('chkExportWithBg').checked = state.exportWithBg;
+      updateCommonLabels();
+    }
+
+    function updateCommonLabels() {
+      document.getElementById('valPosX').textContent = state.posX;
+      document.getElementById('valPosY').textContent = state.posY;
+      document.getElementById('valScale').textContent = state.scale + '%';
+      document.getElementById('valOpacity').textContent = state.opacity + '%';
+      document.getElementById('valCardAlpha').textContent = state.cardAlpha + '%';
+      document.getElementById('valGlow').textContent = state.glow;
+      document.getElementById('valRadius').textContent = state.radius;
+      document.getElementById('valDuration').textContent = state.duration + 's';
+      document.getElementById('valExtraSize').textContent = state.extraSize;
+    }
+
+    function setCommon(k, v) {
+      state[k] = v;
+      updateCommonLabels();
+      render();
+    }
+
+    function setField(k, v) { state[k] = v; render(); }
+
+    function buildDynamicFields() {
+      const box = document.getElementById('dynamicFields');
+      const w = state.widget;
+      let html = '';
+      const iconInput = `<div class="field"><label>Icon chính (gõ hoặc chọn bên dưới)</label><input type="text" id="inpMainIcon" value="${state.mainIcon}" oninput="setField('mainIcon', this.value)" /></div>`;
+
+      if (w === 'toggle_list') {
+        html = `<div class="field"><label>Các dòng công tắc (mỗi dòng 1 thanh)</label><textarea oninput="setField('toggleItems', this.value)">${state.toggleItems}</textarea></div>`;
+      } else if (w === 'progress_bar') {
+        html = `
+          <div class="field"><label>Tiêu đề trạng thái</label><input type="text" value="${state.progTitle}" oninput="setField('progTitle', this.value)" /></div>
+          <div class="field-row">
+            <div class="field"><label>% Bắt đầu</label><input type="number" value="${state.progStart}" min="0" max="100" oninput="setField('progStart', +this.value)" /></div>
+            <div class="field"><label>% Kết thúc</label><input type="number" value="${state.progEnd}" min="0" max="100" oninput="setField('progEnd', +this.value)" /></div>
+          </div>`;
+      } else if (w === 'step_cards') {
+        html = `<div class="field"><label>Các bước (Mỗi dòng: Tiêu đề | Mô tả)</label><textarea oninput="setField('stepItems', this.value)">${state.stepItems}</textarea></div>`;
+      } else if (w === 'profile_card') {
+        html = `
+          <div class="field"><label>@Handle</label><input type="text" value="${state.profHandle}" oninput="setField('profHandle', this.value)" /></div>
+          <div class="field-row">
+            <div class="field"><label>Follower</label><input type="number" value="${state.profCount}" oninput="setField('profCount', +this.value)" /></div>
+            <div class="field"><label>Nhãn</label><input type="text" value="${state.profLabel}" oninput="setField('profLabel', this.value)" /></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label>Chữ nút</label><input type="text" value="${state.profBtn}" oninput="setField('profBtn', this.value)" /></div>
+            <div class="field"><label>Ảnh Avatar</label><input type="file" accept="image/*" onchange="loadAvatar(event)" /></div>
+          </div>`;
+      } else if (w === 'stacked_notif') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Icon 1</label><input type="text" id="inpMainIcon" value="${state.mainIcon}" oninput="setField('mainIcon', this.value)" /></div>
+            <div class="field"><label>Icon 2</label><input type="text" value="${state.icon2}" oninput="setField('icon2', this.value)" /></div>
+          </div>
+          <div class="field-row"><div class="field"><label>Tiêu đề 1</label><input type="text" value="${state.notif1Title}" oninput="setField('notif1Title', this.value)" /></div><div class="field"><label>Nội dung 1</label><input type="text" value="${state.notif1Body}" oninput="setField('notif1Body', this.value)" /></div></div>
+          <div class="field-row"><div class="field"><label>Tiêu đề 2</label><input type="text" value="${state.notif2Title}" oninput="setField('notif2Title', this.value)" /></div><div class="field"><label>Nội dung 2</label><input type="text" value="${state.notif2Body}" oninput="setField('notif2Body', this.value)" /></div></div>`;
+      } else if (w === 'growth_chart') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Số liệu</label><input type="text" value="${state.chartValue}" oninput="setField('chartValue', this.value)" /></div>
+            <div class="field"><label>Đơn vị</label><input type="text" value="${state.chartLabel}" oninput="setField('chartLabel', this.value)" /></div>
+          </div>
+          <div class="field"><label>Dữ liệu (cách dấu phẩy)</label><input type="text" value="${state.chartPoints}" oninput="setField('chartPoints', this.value)" /></div>`;
+      } else if (w === 'camera_rec') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Zoom đầu</label><input type="number" step="0.1" value="${state.recZoomStart}" oninput="setField('recZoomStart', +this.value)" /></div>
+            <div class="field"><label>Zoom cuối</label><input type="number" step="0.1" value="${state.recZoomEnd}" oninput="setField('recZoomEnd', +this.value)" /></div>
+          </div>`;
+      } else if (w === 'cta_button') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Icon nút</label><input type="text" id="inpMainIcon" value="${state.mainIcon}" oninput="setField('mainIcon', this.value)" /></div>
+            <div class="field"><label>Icon bay lên</label><input type="text" value="${state.icon3}" oninput="setField('icon3', this.value)" /></div>
+          </div>
+          <div class="field"><label>Chữ trên nút</label><input type="text" value="${state.ctaText}" oninput="setField('ctaText', this.value)" /></div>`;
+      } else if (w === 'magnifier') {
+        html = `<div class="field"><label>Câu chữ cần soi</label><input type="text" value="${state.magText}" oninput="setField('magText', this.value)" /></div>`;
+      } else if (w === 'countdown') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Số giây đếm</label><input type="number" value="${state.countStart}" min="1" max="99" oninput="setField('countStart', +this.value)" /></div>
+            <div class="field"><label>Nhãn</label><input type="text" value="${state.countLabel}" oninput="setField('countLabel', this.value)" /></div>
+          </div>`;
+      } else if (w === 'waveform') {
+        html = iconInput + `
+          <div class="field"><label>Tiêu đề</label><input type="text" value="${state.waveTitle}" oninput="setField('waveTitle', this.value)" /></div>
+          <div class="field"><label>Mô tả phụ</label><input type="text" value="${state.waveSub}" oninput="setField('waveSub', this.value)" /></div>`;
+      } else if (w === 'comment_bubble') {
+        html = iconInput + `
+          <div class="field"><label>Tên người bình luận</label><input type="text" value="${state.cmtUser}" oninput="setField('cmtUser', this.value)" /></div>
+          <div class="field"><label>Nội dung bình luận</label><textarea oninput="setField('cmtText', this.value)">${state.cmtText}</textarea></div>`;
+      } else if (w === 'poll_vote') {
+        html = `
+          <div class="field-row"><div class="field"><label>Lựa chọn A</label><input type="text" value="${state.pollA}" oninput="setField('pollA', this.value)" /></div><div class="field"><label>% A</label><input type="number" min="5" max="95" value="${state.pollPctA}" oninput="setField('pollPctA', +this.value)" /></div></div>
+          <div class="field"><label>Lựa chọn B</label><input type="text" value="${state.pollB}" oninput="setField('pollB', this.value)" /></div>`;
+      } else if (w === 'star_rating') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Icon sao</label><input type="text" id="inpMainIcon" value="${state.mainIcon}" oninput="setField('mainIcon', this.value)" /></div>
+            <div class="field"><label>Điểm số</label><input type="text" value="${state.rateScore}" oninput="setField('rateScore', this.value)" /></div>
+          </div>
+          <div class="field"><label>Số lượt đánh giá</label><input type="text" value="${state.rateCount}" oninput="setField('rateCount', this.value)" /></div>
+          <div class="field"><label>Nhận xét ngắn</label><input type="text" value="${state.rateQuote}" oninput="setField('rateQuote', this.value)" /></div>`;
+      } else if (w === 'price_tag') {
+        html = iconInput + `
+          <div class="field-row-3">
+            <div class="field"><label>Giá cũ</label><input type="text" value="${state.priceOld}" oninput="setField('priceOld', this.value)" /></div>
+            <div class="field"><label>Giá mới</label><input type="text" value="${state.priceNew}" oninput="setField('priceNew', this.value)" /></div>
+            <div class="field"><label>Badge</label><input type="text" value="${state.priceBadge}" oninput="setField('priceBadge', this.value)" /></div>
+          </div>`;
+      } else if (w === 'search_bar') {
+        html = iconInput + `<div class="field"><label>Từ khóa tìm kiếm</label><input type="text" value="${state.searchQuery}" oninput="setField('searchQuery', this.value)" /></div>`;
+      } else if (w === 'toast_alert') {
+        html = iconInput + `
+          <div class="field"><label>Tiêu đề</label><input type="text" value="${state.alertTitle}" oninput="setField('alertTitle', this.value)" /></div>
+          <div class="field"><label>Nội dung thông báo</label><textarea oninput="setField('alertBody', this.value)">${state.alertBody}</textarea></div>`;
+      } else if (w === 'live_badge') {
+        html = iconInput + `
+          <div class="field-row">
+            <div class="field"><label>Nhãn LIVE</label><input type="text" value="${state.liveLabel}" oninput="setField('liveLabel', this.value)" /></div>
+            <div class="field"><label>Số người xem</label><input type="number" value="${state.liveViewers}" oninput="setField('liveViewers', +this.value)" /></div>
+          </div>`;
+      } else if (w === 'quote_card') {
+        html = `
+          <div class="field"><label>Câu trích dẫn</label><textarea oninput="setField('quoteText', this.value)">${state.quoteText}</textarea></div>
+          <div class="field"><label>Tác giả / Nguồn</label><input type="text" value="${state.quoteAuthor}" oninput="setField('quoteAuthor', this.value)" /></div>`;
+      } else if (w === 'keycap_btn') {
+        html = `
+          <div class="field-row">
+            <div class="field"><label>Phím 1</label><input type="text" value="${state.keyCap1}" oninput="setField('keyCap1', this.value)" /></div>
+            <div class="field"><label>Phím 2 (tùy chọn)</label><input type="text" value="${state.keyCap2}" oninput="setField('keyCap2', this.value)" /></div>
+          </div>
+          <div class="field"><label>Mô tả chức năng</label><input type="text" value="${state.keyDesc}" oninput="setField('keyDesc', this.value)" /></div>`;
+      }
+      box.innerHTML = html;
+    }
+
+    function loadAvatar(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { avatarImg = img; render(); };
+      img.src = URL.createObjectURL(f);
+    }
+
+    function hexToRgba(hex, a) {
+      const h = hex.replace('#', '');
+      return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+    }
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rad, y);
+      c.arcTo(x + w, y, x + w, y + h, rad);
+      c.arcTo(x + w, y + h, x, y + h, rad);
+      c.arcTo(x, y + h, x, y, rad);
+      c.arcTo(x, y, x + w, y, rad);
+      c.closePath();
+    }
+
+    function drawGlassBox(c, x, y, w, h, rad, active = true) {
+      c.save();
+      c.fillStyle = hexToRgba(state.cardBgColor, (state.cardAlpha / 100) * (active ? 1 : 0.45));
+      if (active && state.glow > 0) {
+        c.shadowColor = state.accentColor;
+        c.shadowBlur = state.glow;
+      }
+      drawRoundRect(c, x, y, w, h, rad);
+      c.fill();
+      c.shadowBlur = 0;
+      c.lineWidth = active ? 3 : 1.5;
+      c.strokeStyle = active ? state.accentColor : hexToRgba(state.accentColor, 0.35);
+      c.stroke();
+      c.restore();
+    }
+
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+    function wrapLines(c, text, maxW) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let cur = '';
+      words.forEach(w => {
+        const test = cur ? cur + ' ' + w : w;
+        if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function render(targetCtx = ctx, p = progress, forExport = false) {
+      targetCtx.clearRect(0, 0, canvasW, canvasH);
+      if (forExport && state.exportWithBg && stageBgColor !== 'transparent') {
+        targetCtx.fillStyle = stageBgColor;
+        targetCtx.fillRect(0, 0, canvasW, canvasH);
+      }
+
+      targetCtx.save();
+      targetCtx.globalAlpha = state.opacity / 100;
+
+      if (state.widget === 'camera_rec') {
+        drawCameraRec(targetCtx, canvasW, canvasH, p);
+        targetCtx.restore();
+        return;
+      }
+
+      targetCtx.translate(state.posX, state.posY);
+      targetCtx.scale(state.scale / 100, state.scale / 100);
+
+      let extraOffsetY = 230;
+      switch (state.widget) {
+        case 'toggle_list': drawToggleList(targetCtx, p); extraOffsetY = 210; break;
+        case 'progress_bar': drawProgressBar(targetCtx, p); extraOffsetY = 170; break;
+        case 'step_cards': drawStepCards(targetCtx, p); extraOffsetY = 340; break;
+        case 'profile_card': drawProfileCard(targetCtx, p); extraOffsetY = 250; break;
+        case 'stacked_notif': drawStackedNotif(targetCtx, p); extraOffsetY = 210; break;
+        case 'growth_chart': drawGrowthChart(targetCtx, p); extraOffsetY = 230; break;
+        case 'cta_button': drawCtaButton(targetCtx, p); extraOffsetY = 110; break;
+        case 'magnifier': drawMagnifier(targetCtx, p); extraOffsetY = 120; break;
+        case 'countdown': drawCountdown(targetCtx, p); extraOffsetY = 200; break;
+        case 'waveform': drawWaveform(targetCtx, p); extraOffsetY = 160; break;
+        case 'comment_bubble': drawCommentBubble(targetCtx, p); extraOffsetY = 170; break;
+        case 'poll_vote': drawPollVote(targetCtx, p); extraOffsetY = 190; break;
+        case 'star_rating': drawStarRating(targetCtx, p); extraOffsetY = 190; break;
+        case 'price_tag': drawPriceTag(targetCtx, p); extraOffsetY = 170; break;
+        case 'search_bar': drawSearchBar(targetCtx, p); extraOffsetY = 100; break;
+        case 'toast_alert': drawToastAlert(targetCtx, p); extraOffsetY = 150; break;
+        case 'live_badge': drawLiveBadge(targetCtx, p); extraOffsetY = 90; break;
+        case 'quote_card': drawQuoteCard(targetCtx, p); extraOffsetY = 200; break;
+        case 'keycap_btn': drawKeycapBtn(targetCtx, p); extraOffsetY = 140; break;
+      }
+
+      // Draw User's Extra Custom Content (Top & Bottom)
+      if (state.extraTop) {
+        targetCtx.save();
+        targetCtx.fillStyle = state.extraColor;
+        targetCtx.font = `700 ${state.extraSize}px "${state.fontFamily}", sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.shadowColor = 'rgba(0,0,0,0.6)';
+        targetCtx.shadowBlur = 10;
+        targetCtx.fillText(state.extraTop, 0, -extraOffsetY);
+        targetCtx.restore();
+      }
+      if (state.extraBottom) {
+        targetCtx.save();
+        targetCtx.fillStyle = state.extraColor;
+        targetCtx.font = `600 ${state.extraSize}px "${state.fontFamily}", sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.shadowColor = 'rgba(0,0,0,0.6)';
+        targetCtx.shadowBlur = 10;
+        targetCtx.fillText(state.extraBottom, 0, extraOffsetY + 26);
+        targetCtx.restore();
+      }
+
+      targetCtx.restore();
+    }
+
+    // --- WIDGETS 1-8 ---
+    function drawToggleList(c, p) {
+      const lines = state.toggleItems.split('\n').filter(Boolean).slice(0, 6);
+      const w = 780, h = 92, gap = 20;
+      const startY = -(lines.length * h + (lines.length - 1) * gap) / 2;
+      lines.forEach((txt, i) => {
+        const enter = easeOutCubic(clamp01((p - i * 0.08) / 0.25));
+        const on = clamp01((p - (0.22 + i * 0.16)) / 0.15);
+        c.save();
+        c.globalAlpha *= enter;
+        c.translate(0, (1 - enter) * 28);
+        const y = startY + i * (h + gap);
+        drawGlassBox(c, -w / 2, y, w, h, h / 2, on > 0.5);
+        c.fillStyle = state.textColor;
+        c.font = `700 35px "${state.fontFamily}", sans-serif`;
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.fillText(txt, -w / 2 + 40, y + h / 2);
+
+        const swW = 102, swH = 52, sx = w / 2 - swW - 24, sy = y + (h - swH) / 2;
+        c.fillStyle = on > 0.5 ? state.accentColor : 'rgba(255,255,255,0.22)';
+        drawRoundRect(c, sx, sy, swW, swH, swH / 2); c.fill();
+        c.fillStyle = '#fff';
+        c.beginPath();
+        c.arc(sx + 26 + on * (swW - 52), sy + swH / 2, 20, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      });
+    }
+
+    function drawProgressBar(c, p) {
+      const pct = Math.round(state.progStart + (state.progEnd - state.progStart) * easeOutCubic(clamp01(p / 0.85)));
+      c.save();
+      c.fillStyle = state.textColor;
+      c.font = `italic 600 52px "Playfair Display", "${state.fontFamily}", serif`;
+      c.textAlign = 'center';
+      c.fillText(state.progTitle, 0, -96);
+      const bw = 720, bh = 54;
+      drawGlassBox(c, -bw / 2, -27, bw, bh, bh / 2, true);
+      const fw = Math.max(bh, (bw - 8) * (pct / 100));
+      c.fillStyle = state.accentColor;
+      drawRoundRect(c, -bw / 2 + 4, -23, fw, bh - 8, (bh - 8) / 2); c.fill();
+      c.fillStyle = state.textColor;
+      c.font = `800 88px "${state.fontFamily}", sans-serif`;
+      c.fillText(`${pct}%`, 0, 110);
+      if (pct >= 100) {
+        const pop = easeOutCubic(clamp01((p - 0.85) / 0.15));
+        c.save(); c.translate(bw / 2 + 44, 0); c.scale(pop, pop);
+        c.fillStyle = state.accentColor;
+        c.beginPath(); c.arc(0, 0, 26, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = 5;
+        c.beginPath(); c.moveTo(-10, 0); c.lineTo(-2, 8); c.lineTo(11, -7); c.stroke();
+        c.restore();
+      }
+      c.restore();
+    }
+
+    function drawStepCards(c, p) {
+      const rows = state.stepItems.split('\n').filter(Boolean).slice(0, 5).map((line, i) => {
+        const [t, s] = line.split('|').map(x => x.trim());
+        return { num: String(i + 1).padStart(2, '0'), title: t || '', sub: s || '' };
+      });
+      const activeIdx = Math.min(rows.length - 1, Math.floor(p * rows.length));
+      const w = 820, h = 164, gap = 22;
+      const startY = -(rows.length * h + (rows.length - 1) * gap) / 2;
+      rows.forEach((st, i) => {
+        const isActive = i === activeIdx;
+        const y = startY + i * (h + gap);
+        c.save();
+        c.globalAlpha *= isActive ? 1 : 0.42;
+        drawGlassBox(c, -w / 2, y, w, h, state.radius, isActive);
+        c.fillStyle = state.accentColor;
+        c.font = `900 76px "${state.fontFamily}", sans-serif`;
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.fillText(st.num, -w / 2 + 42, y + h / 2);
+        c.fillStyle = state.textColor;
+        c.font = `800 40px "${state.fontFamily}", sans-serif`;
+        c.fillText(st.title, -w / 2 + 180, y + h / 2 - (st.sub ? 20 : 0));
+        if (st.sub) {
+          c.fillStyle = hexToRgba(state.textColor, 0.78);
+          c.font = `italic 500 30px "${state.fontFamily}", sans-serif`;
+          c.fillText(st.sub, -w / 2 + 180, y + h / 2 + 26);
+        }
+        c.restore();
+      });
+    }
+
+    function drawProfileCard(c, p) {
+      const enter = easeOutCubic(clamp01(p / 0.3));
+      const count = Math.round(state.profCount * easeOutCubic(clamp01(p / 0.75)));
+      const w = 720, h = 420;
+      c.save(); c.scale(0.85 + 0.15 * enter, 0.85 + 0.15 * enter);
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      const ax = -w / 2 + 110, ay = -65, ar = 66;
+      c.save(); c.beginPath(); c.arc(ax, ay, ar, 0, Math.PI * 2); c.clip();
+      if (avatarImg) c.drawImage(avatarImg, ax - ar, ay - ar, ar * 2, ar * 2);
+      else {
+        c.fillStyle = state.accentColor; c.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+        c.fillStyle = '#fff'; c.font = `700 46px "${state.fontFamily}", sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(state.profHandle.slice(1, 3).toUpperCase() || 'AI', ax, ay);
+      }
+      c.restore();
+      c.strokeStyle = state.accentColor; c.lineWidth = 4;
+      c.beginPath(); c.arc(ax, ay, ar, 0, Math.PI * 2); c.stroke();
+
+      c.textAlign = 'left'; c.fillStyle = hexToRgba(state.textColor, 0.88);
+      c.font = `700 35px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.profHandle, -w / 2 + 210, -100);
+      c.fillStyle = state.textColor; c.font = `900 70px "${state.fontFamily}", sans-serif`;
+      c.fillText(count.toLocaleString('vi-VN'), -w / 2 + 210, -32);
+      c.fillStyle = hexToRgba(state.textColor, 0.7); c.font = `500 28px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.profLabel, -w / 2 + 210, 22);
+
+      const bx = -w / 2 + 44, bw = w - 88, by = 78, bh = 86;
+      c.fillStyle = 'rgba(255,255,255,0.14)';
+      drawRoundRect(c, bx, by, bw, bh, 18); c.fill();
+      c.strokeStyle = hexToRgba(state.accentColor, 0.7); c.lineWidth = 2; c.stroke();
+      c.fillStyle = state.textColor; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 34px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.profBtn, 0, by + bh / 2);
+      c.restore();
+    }
+
+    function drawStackedNotif(c, p) {
+      const items = [
+        { icon: state.mainIcon, title: state.notif1Title, body: state.notif1Body },
+        { icon: state.icon2, title: state.notif2Title, body: state.notif2Body }
+      ];
+      const w = 820, h = 134, gap = 22;
+      items.forEach((it, i) => {
+        const t = easeOutCubic(clamp01((p - i * 0.25) / 0.3));
+        c.save(); c.globalAlpha *= t;
+        c.translate((1 - t) * 120, i * (h + gap) - h / 2);
+        drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+        c.fillStyle = hexToRgba(state.accentColor, 0.28);
+        drawRoundRect(c, -w / 2 + 24, -40, 80, 80, 18); c.fill();
+        c.fillStyle = state.textColor; c.font = `700 40px sans-serif`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(it.icon, -w / 2 + 64, 0);
+        c.textAlign = 'left'; c.font = `700 32px "${state.fontFamily}", sans-serif`;
+        c.fillText(it.title, -w / 2 + 130, -22);
+        c.fillStyle = hexToRgba(state.textColor, 0.85); c.font = `500 33px "${state.fontFamily}", sans-serif`;
+        c.fillText(it.body, -w / 2 + 130, 24);
+        c.restore();
+      });
+    }
+
+    function drawGrowthChart(c, p) {
+      const pts = state.chartPoints.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+      const data = pts.length >= 2 ? pts : [15, 35, 30, 60, 55, 90];
+      const w = 780, h = 380;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      c.fillStyle = state.textColor; c.textAlign = 'left';
+      c.font = `900 72px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.chartValue, -w / 2 + 44, -h / 2 + 86);
+      c.fillStyle = hexToRgba(state.textColor, 0.72); c.font = `600 30px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.chartLabel, -w / 2 + 44, -h / 2 + 132);
+
+      const gx0 = -w / 2 + 54, gx1 = w / 2 - 54, gy0 = h / 2 - 44, gy1 = -h / 2 + 150;
+      const minV = Math.min(...data), maxV = Math.max(...data) || 1;
+      const coords = data.map((v, i) => ({
+        x: gx0 + (i / (data.length - 1)) * (gx1 - gx0),
+        y: gy0 - ((v - minV) / (maxV - minV || 1)) * (gy0 - gy1)
+      }));
+      const maxSeg = (coords.length - 1) * easeOutCubic(clamp01(p / 0.85));
+      c.save(); c.strokeStyle = '#fff'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.shadowColor = state.accentColor; c.shadowBlur = 18;
+      c.beginPath(); c.moveTo(coords[0].x, coords[0].y);
+      let tip = coords[0];
+      for (let i = 1; i < coords.length; i++) {
+        if (i <= maxSeg) { c.lineTo(coords[i].x, coords[i].y); tip = coords[i]; }
+        else {
+          const frac = maxSeg - (i - 1);
+          if (frac > 0) {
+            tip = { x: coords[i-1].x + (coords[i].x - coords[i-1].x) * frac, y: coords[i-1].y + (coords[i].y - coords[i-1].y) * frac };
+            c.lineTo(tip.x, tip.y);
+          }
+          break;
+        }
+      }
+      c.stroke();
+      c.fillStyle = state.accentColor; c.beginPath(); c.arc(tip.x, tip.y, 11, 0, Math.PI * 2); c.fill();
+      c.restore();
+    }
+
+    function drawCameraRec(c, W, H, p) {
+      const m = 60, len = 84;
+      c.save(); c.strokeStyle = '#fff'; c.lineWidth = 6;
+      [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+        c.beginPath(); c.moveTo(x, y + dy * len); c.lineTo(x, y); c.lineTo(x + dx * len, y); c.stroke();
+      });
+      drawGlassBox(c, m + 28, m + 28, 170, 62, 31, true);
+      c.fillStyle = `rgba(255, 59, 92, ${Math.sin(p * Math.PI * 6) > -0.3 ? 1 : 0.25})`;
+      c.beginPath(); c.arc(m + 64, m + 59, 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff'; c.font = `800 28px "${state.fontFamily}", sans-serif`;
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText('REC', m + 88, m + 60);
+
+      const fx = W / 2, fy = H * 0.44, fw = 340, fh = 340, fl = 56;
+      c.strokeStyle = '#fff'; c.lineWidth = 5;
+      [[fx - fw/2, fy - fh/2, 1, 1], [fx + fw/2, fy - fh/2, -1, 1], [fx - fw/2, fy + fh/2, 1, -1], [fx + fw/2, fy + fh/2, -1, -1]].forEach(([x, y, dx, dy]) => {
+        c.beginPath(); c.moveTo(x, y + dy * fl); c.lineTo(x, y); c.lineTo(x + dx * fl, y); c.stroke();
+      });
+
+      const curZoom = (state.recZoomStart + (state.recZoomEnd - state.recZoomStart) * easeOutCubic(p)).toFixed(1);
+      c.translate(W / 2, H * 0.78);
+      drawGlassBox(c, -100, -34, 200, 68, 34, true);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `800 34px "${state.fontFamily}", sans-serif`;
+      c.fillText(`${curZoom}x`, 0, 2);
+      c.restore();
+    }
+
+    function drawCtaButton(c, p) {
+      const clicked = p > 0.48;
+      const bw = 480, bh = 112;
+      const press = (p > 0.45 && p < 0.56) ? 0.92 : 1;
+      c.save(); c.scale(press, press);
+      drawGlassBox(c, -bw / 2, -bh / 2, bw, bh, bh / 2, clicked);
+      c.fillStyle = state.textColor;
+      c.font = `800 42px "${state.fontFamily}", sans-serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(`${state.mainIcon}  ${state.ctaText}`, 0, 2);
+
+      if (clicked) {
+        const hp = clamp01((p - 0.48) / 0.52);
+        [[-70, -70], [40, -110], [110, -60]].forEach(([hx, hy], idx) => {
+          c.save(); c.globalAlpha *= (1 - hp);
+          c.font = `44px sans-serif`;
+          c.fillText(state.icon3, hx + idx * 14, hy - hp * 160);
+          c.restore();
+        });
+      }
+      const cp = easeOutCubic(clamp01(p / 0.48));
+      const cx = 220 * (1 - cp) + 20, cy = 170 * (1 - cp) + 34;
+      c.fillStyle = '#fff'; c.strokeStyle = '#111'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy + 44); c.lineTo(cx + 12, cy + 32); c.lineTo(cx + 30, cy + 34); c.closePath();
+      c.fill(); c.stroke();
+      c.restore();
+    }
+
+    // --- 12 NEW WIDGETS (9-20) ---
+    function drawMagnifier(c, p) {
+      c.save();
+      c.font = `800 54px "${state.fontFamily}", sans-serif`;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = hexToRgba(state.textColor, 0.72);
+      c.fillText(state.magText, 0, 0);
+
+      const tw = c.measureText(state.magText).width;
+      const lx = -tw / 2 + p * tw;
+      const lr = 76;
+
+      c.save();
+      c.beginPath(); c.arc(lx, 0, lr, 0, Math.PI * 2); c.clip();
+      c.fillStyle = hexToRgba(state.cardBgColor, 0.85);
+      c.fillRect(lx - lr, -lr, lr * 2, lr * 2);
+      c.scale(1.22, 1.22);
+      c.fillStyle = state.textColor;
+      c.fillText(state.magText, -lx * 0.18, 0);
+      c.restore();
+
+      c.strokeStyle = state.accentColor; c.lineWidth = 6;
+      c.shadowColor = state.accentColor; c.shadowBlur = state.glow;
+      c.beginPath(); c.arc(lx, 0, lr, 0, Math.PI * 2); c.stroke();
+      c.restore();
+    }
+
+    function drawCountdown(c, p) {
+      const rem = Math.max(0, Math.ceil(state.countStart * (1 - p)));
+      const r = 130;
+      c.save();
+      drawGlassBox(c, -180, -180, 360, 360, 180, true);
+      c.strokeStyle = 'rgba(255,255,255,0.15)'; c.lineWidth = 14;
+      c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+
+      c.strokeStyle = state.accentColor; c.lineWidth = 14; c.lineCap = 'round';
+      c.beginPath(); c.arc(0, 0, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p)); c.stroke();
+
+      c.fillStyle = state.textColor; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `900 108px "${state.fontFamily}", sans-serif`;
+      c.fillText(String(rem), 0, -6);
+      c.fillStyle = hexToRgba(state.textColor, 0.72); c.font = `700 22px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.countLabel, 0, 74);
+      c.restore();
+    }
+
+    function drawWaveform(c, p) {
+      const w = 780, h = 210;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      c.fillStyle = state.textColor; c.font = `700 32px "${state.fontFamily}", sans-serif`;
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.fillText(`${state.mainIcon}  ${state.waveTitle}`, -w / 2 + 38, -46);
+      c.fillStyle = hexToRgba(state.textColor, 0.68); c.font = `500 24px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.waveSub, -w / 2 + 38, -6);
+
+      const bars = 28, bw = 12, gap = 12;
+      const sx = -((bars - 1) * (bw + gap)) / 2;
+      for (let i = 0; i < bars; i++) {
+        const bh = 18 + Math.abs(Math.sin(p * Math.PI * 8 + i * 0.55)) * 58;
+        c.fillStyle = i % 3 === 0 ? state.accentColor : state.textColor;
+        drawRoundRect(c, sx + i * (bw + gap) - bw / 2, 54 - bh / 2, bw, bh, 6);
+        c.fill();
+      }
+    }
+
+    function drawCommentBubble(c, p) {
+      const enter = easeOutCubic(clamp01(p / 0.3));
+      const w = 780, h = 210;
+      c.save(); c.scale(0.85 + 0.15 * enter, 0.85 + 0.15 * enter); c.globalAlpha *= enter;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      c.fillStyle = hexToRgba(state.accentColor, 0.35);
+      c.beginPath(); c.arc(-w / 2 + 68, -30, 38, 0, Math.PI * 2); c.fill();
+      c.fillStyle = state.textColor; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `36px sans-serif`; c.fillText(state.mainIcon, -w / 2 + 68, -28);
+
+      c.textAlign = 'left'; c.fillStyle = state.accentColor;
+      c.font = `700 28px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.cmtUser, -w / 2 + 126, -48);
+      c.fillStyle = state.textColor; c.font = `500 32px "${state.fontFamily}", sans-serif`;
+      wrapLines(c, state.cmtText, w - 165).slice(0, 2).forEach((ln, idx) => {
+        c.fillText(ln, -w / 2 + 126, 2 + idx * 42);
+      });
+      c.restore();
+    }
+
+    function drawPollVote(c, p) {
+      const pctA = Math.round(state.pollPctA * easeOutCubic(clamp01(p / 0.7)));
+      const pctB = 100 - pctA;
+      const w = 780, bh = 88, gap = 24;
+      const opts = [{ label: state.pollA, pct: pctA, win: state.pollPctA >= 50 }, { label: state.pollB, pct: pctB, win: state.pollPctA < 50 }];
+      opts.forEach((o, i) => {
+        const y = (i === 0 ? -bh - gap / 2 : gap / 2);
+        drawGlassBox(c, -w / 2, y, w, bh, state.radius, o.win);
+        c.fillStyle = hexToRgba(state.accentColor, o.win ? 0.55 : 0.22);
+        drawRoundRect(c, -w / 2 + 4, y + 4, Math.max(40, (w - 8) * (o.pct / 100)), bh - 8, state.radius - 4);
+        c.fill();
+        c.fillStyle = state.textColor; c.font = `700 32px "${state.fontFamily}", sans-serif`;
+        c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.fillText(o.label, -w / 2 + 32, y + bh / 2);
+        c.textAlign = 'right';
+        c.fillText(`${o.pct}%`, w / 2 - 32, y + bh / 2);
+      });
+    }
+
+    function drawStarRating(c, p) {
+      const w = 740, h = 270;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      const stars = 5;
+      for (let i = 0; i < stars; i++) {
+        const lit = clamp01((p - i * 0.1) / 0.12);
+        c.save(); c.globalAlpha *= (0.25 + 0.75 * lit);
+        c.font = `54px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText(state.mainIcon, (i - 2) * 82, -62);
+        c.restore();
+      }
+      c.fillStyle = state.textColor; c.textAlign = 'center';
+      c.font = `900 48px "${state.fontFamily}", sans-serif`;
+      c.fillText(`${state.rateScore}/5`, -130, 12);
+      c.fillStyle = hexToRgba(state.textColor, 0.75); c.font = `600 28px "${state.fontFamily}", sans-serif`;
+      c.fillText(`(${state.rateCount})`, 80, 12);
+      c.fillStyle = state.textColor; c.font = `italic 500 30px "${state.fontFamily}", sans-serif`;
+      c.fillText(`"${state.rateQuote}"`, 0, 78);
+    }
+
+    function drawPriceTag(c, p) {
+      const enter = easeOutCubic(clamp01(p / 0.35));
+      const w = 720, h = 230;
+      c.save(); c.scale(0.85 + 0.15 * enter, 0.85 + 0.15 * enter);
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      c.textAlign = 'left'; c.fillStyle = hexToRgba(state.textColor, 0.55);
+      c.font = `700 38px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.priceOld, -w / 2 + 48, -36);
+      const ow = c.measureText(state.priceOld).width;
+      c.strokeStyle = '#ff5c7a'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(-w / 2 + 44, -38); c.lineTo(-w / 2 + 52 + ow, -38); c.stroke();
+
+      c.fillStyle = state.textColor; c.font = `900 78px "${state.fontFamily}", sans-serif`;
+      c.fillText(`${state.mainIcon} ${state.priceNew}`, -w / 2 + 48, 44);
+
+      c.fillStyle = state.accentColor;
+      drawRoundRect(c, w / 2 - 170, -h / 2 + 24, 140, 56, 16); c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `800 30px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.priceBadge, w / 2 - 100, -h / 2 + 52);
+      c.restore();
+    }
+
+    function drawSearchBar(c, p) {
+      const w = 820, h = 110;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, h / 2, true);
+      const chars = Math.round(state.searchQuery.length * clamp01(p / 0.75));
+      const shown = state.searchQuery.slice(0, chars) + (Math.sin(p * Math.PI * 10) > 0 ? '|' : '');
+      c.fillStyle = state.textColor; c.textAlign = 'left'; c.textBaseline = 'middle';
+      c.font = `600 34px "${state.fontFamily}", sans-serif`;
+      c.fillText(`${state.mainIcon}   ${shown}`, -w / 2 + 38, 0);
+    }
+
+    function drawToastAlert(c, p) {
+      const enter = easeOutCubic(clamp01(p / 0.3));
+      const w = 820, h = 165;
+      c.save(); c.translate(0, (1 - enter) * -60); c.globalAlpha *= enter;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      c.fillStyle = state.accentColor;
+      drawRoundRect(c, -w / 2 + 12, -h / 2 + 16, 10, h - 32, 5); c.fill();
+      c.font = `48px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(state.mainIcon, -w / 2 + 72, 0);
+      c.textAlign = 'left'; c.fillStyle = state.accentColor;
+      c.font = `800 28px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.alertTitle, -w / 2 + 122, -30);
+      c.fillStyle = state.textColor; c.font = `600 32px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.alertBody, -w / 2 + 122, 22);
+      c.restore();
+    }
+
+    function drawLiveBadge(c, p) {
+      const w = 420, h = 92;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, h / 2, true);
+      c.fillStyle = '#ff2e54';
+      drawRoundRect(c, -w / 2 + 16, -28, 138, 56, 28); c.fill();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `800 28px "${state.fontFamily}", sans-serif`;
+      c.fillText(`● ${state.liveLabel}`, -w / 2 + 85, 0);
+      const viewers = state.liveViewers + Math.round(p * 145);
+      c.fillStyle = state.textColor; c.textAlign = 'left';
+      c.font = `700 32px "${state.fontFamily}", sans-serif`;
+      c.fillText(`${state.mainIcon} ${viewers.toLocaleString('vi-VN')}`, -w / 2 + 178, 0);
+    }
+
+    function drawQuoteCard(c, p) {
+      const enter = easeOutCubic(clamp01(p / 0.35));
+      const w = 800, h = 290;
+      c.save(); c.globalAlpha *= enter;
+      drawGlassBox(c, -w / 2, -h / 2, w, h, state.radius, true);
+      c.fillStyle = state.accentColor; c.font = `900 110px Georgia, serif`;
+      c.textAlign = 'left'; c.fillText('“', -w / 2 + 34, -h / 2 + 95);
+      c.fillStyle = state.textColor; c.font = `italic 600 36px "Playfair Display", "${state.fontFamily}", serif`;
+      c.textAlign = 'center';
+      wrapLines(c, state.quoteText, w - 140).slice(0, 3).forEach((ln, i) => {
+        c.fillText(ln, 0, -24 + i * 48);
+      });
+      c.fillStyle = hexToRgba(state.textColor, 0.72); c.font = `600 26px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.quoteAuthor, 0, h / 2 - 36);
+      c.restore();
+    }
+
+    function drawKeycapBtn(c, p) {
+      const pressed = p > 0.4 && p < 0.7;
+      const keys = [state.keyCap1, state.keyCap2].filter(Boolean);
+      const kw = 150, kh = 110, gap = 24;
+      const startX = -((keys.length * kw) + (keys.length - 1) * gap) / 2;
+      keys.forEach((k, i) => {
+        const x = startX + i * (kw + gap);
+        const yOff = pressed ? 10 : 0;
+        c.fillStyle = state.accentColor;
+        drawRoundRect(c, x, -70 + 14, kw, kh, 22); c.fill();
+        drawGlassBox(c, x, -70 + yOff, kw, kh, 22, true);
+        c.fillStyle = state.textColor; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.font = `800 40px "${state.fontFamily}", sans-serif`;
+        c.fillText(k, x + kw / 2, -70 + kh / 2 + yOff);
+      });
+      c.fillStyle = state.textColor; c.textAlign = 'center';
+      c.font = `700 34px "${state.fontFamily}", sans-serif`;
+      c.fillText(state.keyDesc, 0, 96);
+    }
+
+    function setupDrag() {
+      const container = document.getElementById('canvasContainer');
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      container.addEventListener('pointerdown', e => {
+        dragging = true; sx = e.clientX; sy = e.clientY; ox = state.posX; oy = state.posY;
+        container.setPointerCapture(e.pointerId);
+      });
+      container.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const rect = container.getBoundingClientRect();
+        state.posX = Math.max(80, Math.min(canvasW - 80, Math.round(ox + (e.clientX - sx) * (canvasW / rect.width))));
+        state.posY = Math.max(80, Math.min(canvasH - 80, Math.round(oy + (e.clientY - sy) * (canvasH / rect.height))));
+        syncCommonUI(); render();
+      });
+      container.addEventListener('pointerup', () => dragging = false);
+    }
+
+    function scrubProgress(p) {
+      progress = p;
+      document.getElementById('scrubVal').textContent = Math.round(p * 100) + '%';
+      render(ctx, p);
+    }
+
+    function playAnimation() {
+      if (animRaf) cancelAnimationFrame(animRaf);
+      const start = performance.now(), dur = state.duration * 1000;
+      function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        progress = p;
+        document.getElementById('scrubRange').value = Math.round(p * 100);
+        document.getElementById('scrubVal').textContent = Math.round(p * 100) + '%';
+        render(ctx, p);
+        if (p < 1) animRaf = requestAnimationFrame(step);
+      }
+      animRaf = requestAnimationFrame(step);
+    }
+
+    function exportPNG() {
+      const off = document.createElement('canvas');
+      off.width = canvasW; off.height = canvasH;
+      render(off.getContext('2d'), progress, true);
+      const a = document.createElement('a');
+      a.download = `ui_${state.widget}_${state.aspect.replace(':','x')}_${Date.now()}.png`;
+      a.href = off.toDataURL('image/png');
+      a.click();
+      showToast(`Đã xuất PNG (${canvasW}×${canvasH})!`);
+    }
+
+    function exportWebM() {
+      const btn = document.getElementById('btnExportWebm');
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      btn.disabled = true; btn.textContent = '⏳ Đang ghi...';
+
+      const recCanvas = document.createElement('canvas');
+      recCanvas.width = canvasW; recCanvas.height = canvasH;
+      const rctx = recCanvas.getContext('2d');
+      const stream = recCanvas.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = `ui_anim_${state.widget}_${state.aspect.replace(':','x')}_${Date.now()}.webm`;
+        a.click();
+        btn.disabled = false; btn.textContent = '🎬 Xuất WebM';
+        showToast('Đã xuất Video WebM thành công!');
+      };
+
+      rec.start();
+      const start = performance.now(), dur = state.duration * 1000;
+      function recStep(now) {
+        const p = Math.min(1, (now - start) / dur);
+        progress = p;
+        render(rctx, p, true);
+        render(ctx, p, false);
+        if (p < 1) requestAnimationFrame(recStep);
+        else setTimeout(() => rec.stop(), 120);
+      }
+      requestAnimationFrame(recStep);
+    }
+
+    function saveJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `ui_motion_${state.widget}.json`;
+      a.click();
+      showToast('Đã lưu JSON!');
+    }
+
+    function loadJSON(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = { ...state, ...JSON.parse(r.result) };
+          changeAspect(state.aspect || '9:16');
+          selectWidget(state.widget);
+          syncCommonUI();
+          showToast('Đã nạp JSON!');
+        } catch { showToast('JSON không hợp lệ!'); }
+      };
+      r.readAsText(f);
+    }
+
+    function setStageBg(color, el) {
+      stageBgColor = color;
+      const c = document.getElementById('canvasContainer');
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      if (el) el.classList.add('active');
+      if (color === 'transparent') {
+        c.className = 'canvas-container bg-checker';
+        c.style.background = '';
+      } else {
+        c.className = 'canvas-container';
+        c.style.background = color;
+      }
+    }
+
+    function toggleGuides(v) { document.getElementById('safeGuides').classList.toggle('visible', v); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    init();
+  </script>
+</body>
+</html>

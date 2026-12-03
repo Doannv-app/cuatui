@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Style Studio Pro — App 1 • CapCut Overlay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400&family=Dancing+Script:wght@600;700&family=Great+Vibes&family=Montserrat:ital,wght@0,300;0,500;0,700;0,800;0,900;1,400;1,700&family=Oswald:wght@500;700&family=Pacifico&family=Playfair+Display:ital,wght@0,600;0,800;1,500;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0f17;
+      --panel: #151824;
+      --panel-2: #1c2030;
+      --border: #2a3045;
+      --text: #eef1f8;
+      --muted: #8e97b2;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --danger: #ff5c7a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700;
+    }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    button, select, input, textarea { font-family: inherit; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: 0.15s;
+    }
+    .btn:hover { border-color: var(--accent); background: #23283d; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #5b3df5); border-color: transparent; color: #fff; }
+    .btn-cyan { background: linear-gradient(135deg, #00b4d8, #0077b6); border-color: transparent; color: #fff; }
+    .btn-danger { background: rgba(255,92,122,0.14); border-color: rgba(255,92,122,0.4); color: #ff8fa3; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 330px 1fr 365px;
+      min-height: 0;
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sidebar-right { border-right: none; border-left: 1px solid var(--border); }
+    .section {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .section-title {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--accent-2);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .preset-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 8px; cursor: pointer; text-align: left; color: var(--text); transition: 0.15s;
+    }
+    .preset-card:hover { border-color: var(--accent); }
+    .preset-card.active { border-color: var(--accent-2); background: rgba(0, 212, 255, 0.1); }
+    .p-name { font-size: 11.5px; font-weight: 700; margin-bottom: 2px; }
+    .p-desc { font-size: 10px; color: var(--muted); line-height: 1.25; }
+
+    /* Block list */
+    .block-list { display: flex; flex-direction: column; gap: 6px; }
+    .block-item {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; transition: 0.15s;
+    }
+    .block-item:hover { border-color: var(--accent); }
+    .block-item.active { border-color: var(--accent-2); background: rgba(0, 212, 255, 0.08); }
+    .block-info { min-width: 0; flex: 1; }
+    .block-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .block-meta { font-size: 10px; color: var(--muted); }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    label {
+      font-size: 11px; color: var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    label span.val { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    input[type="text"], input[type="number"], select, textarea {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 6px; padding: 6px 8px; font-size: 12px; width: 100%;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    input[type="color"] {
+      width: 100%; height: 28px; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--bg); padding: 2px; cursor: pointer;
+    }
+    .seg-group {
+      display: flex; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    }
+    .seg-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      padding: 5px 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: #fff; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+
+    .icon-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+    .icon-chip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 6px; font-size: 13px; cursor: pointer; transition: 0.12s;
+    }
+    .icon-chip:hover { border-color: var(--accent-2); transform: scale(1.08); }
+
+    /* Center Stage */
+    .stage-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 12px; position: relative;
+      background: radial-gradient(circle at center, #181c2b 0%, #0b0d14 100%);
+      overflow: hidden;
+    }
+    .stage-toolbar {
+      display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 11px;
+    }
+    .swatch {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border);
+      cursor: pointer; transition: 0.12s; flex-shrink: 0;
+    }
+    .swatch:hover { transform: scale(1.15); border-color: #fff; }
+    .swatch.active { border-color: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); }
+    .swatch-checker {
+      background-image:
+        linear-gradient(45deg, #444 25%, transparent 25%),
+        linear-gradient(-45deg, #444 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #444 75%),
+        linear-gradient(-45deg, transparent 75%, #444 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+      background-color: #222;
+    }
+
+    .canvas-stage-box {
+      flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0;
+    }
+    .canvas-container {
+      position: relative; max-height: 100%; max-width: 100%; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65); border: 1px solid var(--border); cursor: grab;
+    }
+    .canvas-container:active { cursor: grabbing; }
+    .bg-checker {
+      background-image:
+        linear-gradient(45deg, #1e2230 25%, transparent 25%),
+        linear-gradient(-45deg, #1e2230 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e2230 75%),
+        linear-gradient(-45deg, transparent 75%, #1e2230 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #141722;
+    }
+    canvas#previewCanvas { width: 100%; height: 100%; display: block; }
+
+    .safe-guides { position: absolute; inset: 0; pointer-events: none; display: none; }
+    .safe-guides.visible { display: block; }
+    .safe-top {
+      position: absolute; top: 0; left: 0; right: 0; height: 12%;
+      border-bottom: 1px dashed rgba(255,92,122,0.6);
+      background: rgba(255,92,122,0.08); font-size: 10px; color: #ff8fa3; padding: 3px 8px;
+    }
+    .safe-bottom {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 20%;
+      border-top: 1px dashed rgba(255,92,122,0.6);
+      background: rgba(255,92,122,0.08); font-size: 10px; color: #ff8fa3; padding: 3px 8px;
+    }
+    .safe-center {
+      position: absolute; top: 30%; bottom: 30%; left: 15%; right: 15%;
+      border: 1px dashed rgba(0,212,255,0.35); border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: rgba(0,212,255,0.65);
+    }
+
+    .scrub-bar {
+      margin-top: 8px; width: 380px; max-width: 95%;
+      display: flex; align-items: center; gap: 10px;
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px; font-size: 11px;
+    }
+    .status-toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--panel-2); border: 1px solid var(--accent-2); color: var(--text);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: 0.25s; z-index: 99;
+    }
+    .status-toast.show { opacity: 1; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #2e344b; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="./index.html" class="btn btn-sm" style="text-decoration:none" title="Về trang chủ App của ĐoànNV">🏠 Trang chủ</a>
+      <span>Text Style Studio Pro</span>
+      <span class="brand-badge">App 1 • 20 Mẫu &amp; Khối Text Độc Lập</span>
+      <a href="./Studio_UI_Motion_CapCut.html" class="btn btn-sm" style="text-decoration:none" title="Chuyển sang App 2">⇄ App 2 (UI Motion)</a>
+    </div>
+    <div class="header-actions">
+      <select id="aspectSelect" style="width:auto;padding:5px 8px;font-size:11.5px;font-weight:600" onchange="changeAspect(this.value)">
+        <option value="9:16">9:16 (1080×1920) TikTok/Reels</option>
+        <option value="16:9">16:9 (1920×1080) YouTube</option>
+        <option value="1:1">1:1 (1080×1080) Vuông</option>
+        <option value="4:5">4:5 (1080×1350) Feed FB/IG</option>
+        <option value="3:4">3:4 (1080×1440) Dọc vừa</option>
+      </select>
+      <button class="btn" onclick="playAnimation()">▶ Phát</button>
+      <button class="btn" onclick="saveJSON()">💾 Lưu</button>
+      <button class="btn" onclick="document.getElementById('loadJsonInput').click()">📂 Nạp</button>
+      <input type="file" id="loadJsonInput" accept=".json" style="display:none" onchange="loadJSON(event)" />
+      <button class="btn btn-primary" onclick="exportPNG(false)">⬇ Xuất PNG</button>
+      <button class="btn btn-primary" onclick="exportPNG(true)">✂ PNG Cắt Sát</button>
+      <button class="btn btn-cyan" id="btnExportWebm" onclick="exportWebM()">🎬 Xuất WebM</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- LEFT SIDEBAR: 20 PRESETS + TEXT BLOCKS + GLOBAL LAYOUT/BG -->
+    <div class="sidebar">
+      <div class="section">
+        <div class="section-title">1. Chọn Style Mẫu (20 Mẫu)</div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>2. Các Khối Text (Chọn để sửa)</span>
+          <button class="btn btn-sm btn-primary" onclick="addTextBlock()">+ Thêm khối</button>
+        </div>
+        <div class="block-list" id="blockList"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">3. Bố cục &amp; Khung nền chung</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Bố cục</label>
+            <select id="layoutMode" onchange="setGlobal('layoutMode', this.value)">
+              <option value="stack">Xếp dọc (Stack)</option>
+              <option value="asymmetric">Khối đầu trái + Còn lại phải</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Căn lề</label>
+            <div class="seg-group">
+              <button class="seg-btn" data-align="left" onclick="setGlobalAlign('left')">Trái</button>
+              <button class="seg-btn active" data-align="center" onclick="setGlobalAlign('center')">Giữa</button>
+              <button class="seg-btn" data-align="right" onclick="setGlobalAlign('right')">Phải</button>
+            </div>
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field"><label>Vị trí X <span class="val" id="valPosX">540</span></label><input type="range" id="posX" min="80" max="1840" oninput="setGlobal('posX', +this.value)" /></div>
+          <div class="field"><label>Vị trí Y <span class="val" id="valPosY">960</span></label><input type="range" id="posY" min="80" max="1840" oninput="setGlobal('posY', +this.value)" /></div>
+          <div class="field"><label>Giãn dòng <span class="val" id="valLineGap">14</span></label><input type="range" id="lineGap" min="-15" max="80" oninput="setGlobal('lineGap', +this.value)" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Khung nền chung</label>
+            <select id="bgStyle" onchange="setGlobal('bgStyle', this.value)">
+              <option value="none">Không nền</option>
+              <option value="pill">Khung Viên Thuốc (Pill)</option>
+              <option value="card">Hộp Bo Góc (Card)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Thời lượng WebM <span class="val" id="valTotalDur">3.0s</span></label>
+            <input type="range" id="totalDur" min="1.5" max="8" step="0.5" oninput="setGlobal('totalDur', +this.value)" />
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field"><label>Màu nền</label><input type="color" id="bgColor" oninput="setGlobal('bgColor', this.value)" /></div>
+          <div class="field"><label>Đục <span class="val" id="valBgAlpha">55%</span></label><input type="range" id="bgAlpha" min="0" max="100" oninput="setGlobal('bgAlpha', +this.value)" /></div>
+          <div class="field"><label>Viền Box</label><input type="color" id="bgBorderColor" oninput="setGlobal('bgBorderColor', this.value)" /></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER STAGE -->
+    <div class="stage-wrap">
+      <div class="stage-toolbar">
+        <span>Nền:</span>
+        <div class="swatch swatch-checker active" title="Trong suốt" onclick="setStageBg('transparent', this)"></div>
+        <div class="swatch" style="background:#07070b" title="Đen tuyền" onclick="setStageBg('#07070b', this)"></div>
+        <div class="swatch" style="background:#1e113a" title="Tím Studio" onclick="setStageBg('#1e113a', this)"></div>
+        <div class="swatch" style="background:#0c192c" title="Xanh Navy" onclick="setStageBg('#0c192c', this)"></div>
+        <div class="swatch" style="background:#0b241e" title="Xanh Rừng" onclick="setStageBg('#0b241e', this)"></div>
+        <div class="swatch" style="background:#2a0c16" title="Đỏ Rượu" onclick="setStageBg('#2a0c16', this)"></div>
+        <div class="swatch" style="background:#f1f5f9" title="Trắng Sáng" onclick="setStageBg('#f1f5f9', this)"></div>
+        <input type="color" id="customStageColor" value="#1e113a" title="Chọn màu theo bảng màu" style="width:26px;height:22px;padding:0;border-radius:4px" oninput="setStageBg(this.value, null)" />
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;color:var(--text)">
+          <input type="checkbox" id="chkExportWithBg" onchange="setGlobal('exportWithBg', this.checked)" /> Xuất kèm nền
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:4px;color:var(--text)">
+          <input type="checkbox" checked onchange="toggleGuides(this.checked)" /> Safe Zone
+        </label>
+      </div>
+
+      <div class="canvas-stage-box">
+        <div class="canvas-container bg-checker" id="canvasContainer" style="aspect-ratio: 9 / 16; height: 100%;">
+          <canvas id="previewCanvas" width="1080" height="1920"></canvas>
+          <div class="safe-guides visible" id="safeGuides">
+            <div class="safe-top">Safe Zone Trên (12%)</div>
+            <div class="safe-center">Vùng chủ thể</div>
+            <div class="safe-bottom">Safe Zone Dưới (20%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scrub-bar">
+        <span>Tiến độ:</span>
+        <input type="range" id="scrubRange" min="0" max="100" value="100" oninput="scrubProgress(+this.value / 100)" />
+        <span id="scrubVal">100%</span>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: PER-BLOCK EDITOR -->
+    <div class="sidebar sidebar-right">
+      <div class="section">
+        <div class="section-title">
+          <span id="editingBlockLabel">Đang sửa: Khối 1</span>
+          <button class="btn btn-sm btn-danger" onclick="removeSelectedBlock()">🗑 Xóa khối</button>
+        </div>
+
+        <div class="field">
+          <label>Nội dung chữ (Text)</label>
+          <input type="text" id="blkText" oninput="setBlk('text', this.value)" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Icon đi kèm (trước/sau)</label>
+            <input type="text" id="blkIcon" placeholder="VD: ✨ hoặc để trống" oninput="setBlk('icon', this.value)" />
+          </div>
+          <div class="field">
+            <label>Vị trí Icon</label>
+            <select id="blkIconPos" onchange="setBlk('iconPos', this.value)">
+              <option value="left">Trước chữ</option>
+              <option value="right">Sau chữ</option>
+            </select>
+          </div>
+        </div>
+        <div class="icon-bar" id="iconBar"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Kiểu khối, Font &amp; Kích thước</div>
+        <div class="field-row">
+          <div class="field">
+            <label>Loại hiển thị</label>
+            <select id="blkKind" onchange="setBlk('kind', this.value)">
+              <option value="normal">Chữ thường / Tiêu đề</option>
+              <option value="badge">Thẻ Badge / Pill nền màu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Font chữ</label>
+            <select id="blkFont" onchange="setBlk('font', this.value)">
+              <option value="Montserrat">Montserrat</option>
+              <option value="Great Vibes">Great Vibes (Script)</option>
+              <option value="Dancing Script">Dancing Script</option>
+              <option value="Playfair Display">Playfair Display</option>
+              <option value="Be Vietnam Pro">Be Vietnam Pro</option>
+              <option value="Oswald">Oswald</option>
+              <option value="Pacifico">Pacifico</option>
+              <option value="Mazda Type Viet">Mazda Type Viet (Máy)</option>
+              <option value="MTD Great Vibes">MTD Great Vibes (Máy)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row-3">
+          <div class="field"><label>Size <span class="val" id="valBlkSize">90</span></label><input type="range" id="blkSize" min="20" max="300" oninput="setBlk('size', +this.value)" /></div>
+          <div class="field"><label>Giãn chữ <span class="val" id="valBlkTrack">2</span></label><input type="range" id="blkTrack" min="-4" max="24" oninput="setBlk('track', +this.value)" /></div>
+          <div class="field"><label>Lệch X <span class="val" id="valBlkDx">0</span></label><input type="range" id="blkDx" min="-260" max="260" oninput="setBlk('dx', +this.value)" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Độ đậm (Weight)</label>
+            <select id="blkWeight" onchange="setBlk('weight', this.value)">
+              <option value="400">Mảnh (400)</option>
+              <option value="600">Vừa (600)</option>
+              <option value="700">Đậm (700)</option>
+              <option value="900">Siêu đậm (900)</option>
+            </select>
+          </div>
+          <div class="field"><label>Biến đổi</label>
+            <div class="seg-group">
+              <button class="seg-btn" id="btnBlkUpper" onclick="toggleBlkBool('uppercase')">HOA</button>
+              <button class="seg-btn" id="btnBlkItalic" onclick="toggleBlkBool('italic')">Nghiêng</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Màu sắc, Gradient, Viền &amp; Glow</div>
+        <div class="toggle-row">
+          <span>Bật Gradient cho khối này</span>
+          <input type="checkbox" id="blkGrad" onchange="setBlk('useGrad', this.checked)" />
+        </div>
+        <div class="field-row-3">
+          <div class="field"><label>Màu 1 / Chữ</label><input type="color" id="blkColor1" oninput="setBlk('color1', this.value)" /></div>
+          <div class="field"><label>Màu 2 (Grad)</label><input type="color" id="blkColor2" oninput="setBlk('color2', this.value)" /></div>
+          <div class="field"><label>Nền Badge</label><input type="color" id="blkBgColor" oninput="setBlk('badgeBg', this.value)" /></div>
+        </div>
+        <div class="field-row-3">
+          <div class="field"><label>Viền <span class="val" id="valBlkStroke">0</span></label><input type="range" id="blkStroke" min="0" max="14" oninput="setBlk('strokeW', +this.value)" /></div>
+          <div class="field"><label>Bóng <span class="val" id="valBlkShadow">14</span></label><input type="range" id="blkShadow" min="0" max="40" oninput="setBlk('shadowBlur', +this.value)" /></div>
+          <div class="field"><label>Glow <span class="val" id="valBlkGlow">16</span></label><input type="range" id="blkGlow" min="0" max="60" oninput="setBlk('glowBlur', +this.value)" /></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Màu viền chữ</label><input type="color" id="blkStrokeCol" oninput="setBlk('strokeCol', this.value)" /></div>
+          <div class="field"><label>Màu Glow</label><input type="color" id="blkGlowCol" oninput="setBlk('glowCol', this.value)" /></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Animation riêng của Khối này</div>
+        <div class="field">
+          <label>Kiểu Animation</label>
+          <select id="blkAnim" onchange="setBlk('anim', this.value)">
+            <option value="pop">Fade + Pop-in (Nảy)</option>
+            <option value="slide_up">Trượt từ dưới lên (Slide Up)</option>
+            <option value="slide_left">Trượt từ trái sang (Slide Left)</option>
+            <option value="typewriter">Gõ từng chữ (Typewriter)</option>
+            <option value="reveal">Quét sáng mở dần (Reveal)</option>
+            <option value="pulse">Nhấp nháy Glow (Pulse)</option>
+            <option value="none">Đứng yên (Static)</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Trễ bắt đầu <span class="val" id="valBlkDelay">0.0s</span></label><input type="range" id="blkDelay" min="0" max="3" step="0.1" oninput="setBlk('delay', +this.value)" /></div>
+          <div class="field"><label>Tốc độ vào <span class="val" id="valBlkDur">0.5s</span></label><input type="range" id="blkDur" min="0.2" max="2.5" step="0.1" oninput="setBlk('dur', +this.value)" /></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    const ASPECTS = {
+      '9:16': { w: 1080, h: 1920, ratio: '9 / 16' },
+      '16:9': { w: 1920, h: 1080, ratio: '16 / 9' },
+      '1:1':  { w: 1080, h: 1080, ratio: '1 / 1' },
+      '4:5':  { w: 1080, h: 1350, ratio: '4 / 5' },
+      '3:4':  { w: 1080, h: 1440, ratio: '3 / 4' }
+    };
+
+    const QUICK_ICONS = ['✦','⚡','🔥','💡','✅','❤️','⭐','🚀','📌','🎬','💬','🎯','💎','👍','✨','🏷️','📍','👑'];
+
+    function mkBlk(overrides) {
+      return {
+        text: 'Text mới', icon: '', iconPos: 'left', kind: 'normal',
+        font: 'Montserrat', size: 72, track: 2, dx: 0, weight: '700',
+        uppercase: false, italic: false,
+        useGrad: false, color1: '#ffffff', color2: '#00d4ff', badgeBg: '#ff6b00',
+        strokeW: 0, strokeCol: '#000000', shadowBlur: 14, glowBlur: 12, glowCol: '#ffffff',
+        anim: 'pop', delay: 0.0, dur: 0.5,
+        ...overrides
+      };
+    }
+
+    const PRESETS = [
+      {
+        id: 'sandwich', name: '1. 3 Tầng Sandwich', desc: 'Script + Đậm + Script',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Chuẩn sống mới', font: 'Great Vibes', size: 64, weight: '600', color1: '#f3c60f', glowCol: '#f3c60f', dx: -40, anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'THỊNH VƯỢNG', font: 'Montserrat', size: 98, weight: '900', uppercase: true, track: 4, anim: 'pop', delay: 0.2 }),
+          mkBlk({ text: 'Kiến tạo tương lai', font: 'Great Vibes', size: 60, weight: '600', color1: '#f3c60f', glowCol: '#f3c60f', dx: 60, anim: 'slide_up', delay: 0.4 })
+        ]
+      },
+      {
+        id: 'asymmetric', name: '2. Số Lớn + Stack', desc: 'Số lớn trái + 2 dòng + Badge',
+        layoutMode: 'asymmetric', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: '5', size: 220, weight: '900', useGrad: true, color1: '#ffd166', color2: '#ff7b00', glowBlur: 24, glowCol: '#ff9500', anim: 'pop', delay: 0.0 }),
+          mkBlk({ text: 'Bước', size: 64, weight: '800', anim: 'slide_left', delay: 0.2 }),
+          mkBlk({ text: 'thực hiện', size: 58, weight: '700', anim: 'slide_left', delay: 0.35 }),
+          mkBlk({ text: 'đúng chuẩn quy trình', kind: 'badge', size: 36, badgeBg: '#ff6b00', anim: 'pop', delay: 0.5 })
+        ]
+      },
+      {
+        id: 'two_layer', name: '3. 2 Tầng Tương Phản', desc: 'Script nhỏ + Số lớn glow',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Ưu đãi chỉ từ', font: 'Dancing Script', size: 66, italic: true, color1: '#ff9f1c', anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: '100.000đ', size: 128, weight: '900', useGrad: true, color1: '#fff3b0', color2: '#f3c60f', glowBlur: 28, glowCol: '#f3c60f', anim: 'pop', delay: 0.25 })
+        ]
+      },
+      {
+        id: 'pill_hook', name: '4. Pill Hook Glass', desc: 'Khung kính tím phát sáng',
+        layoutMode: 'stack', bgStyle: 'pill', bgColor: '#241447', bgAlpha: 68, bgBorderColor: '#a855f7',
+        blocks: [
+          mkBlk({ text: 'thử ngay các', font: 'Be Vietnam Pro', size: 42, weight: '600', color1: '#e9d5ff', anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'HIỆU ỨNG', size: 96, weight: '900', uppercase: true, glowBlur: 22, glowCol: '#a855f7', anim: 'pop', delay: 0.2 }),
+          mkBlk({ text: 'sẵn có này', font: 'Dancing Script', size: 52, color1: '#d8b4fe', anim: 'slide_up', delay: 0.4 })
+        ]
+      },
+      {
+        id: 'badge_promo', name: '5. Tiêu Đề + Badge', desc: 'Chữ mềm + Đậm + Highlight',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Da sáng', font: 'Great Vibes', size: 70, anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'SẠCH MỤN', font: 'Playfair Display', size: 102, weight: '900', uppercase: true, glowCol: '#00d4ff', anim: 'reveal', delay: 0.2 }),
+          mkBlk({ text: 'không còn vết thâm', kind: 'badge', size: 36, badgeBg: '#00b4d8', anim: 'pop', delay: 0.45 })
+        ]
+      },
+      {
+        id: 'neon_behind', name: '6. Neon Sau Chủ Thể', desc: 'Chữ khổng lồ sau đầu',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'NEON', size: 250, weight: '900', track: 10, uppercase: true, useGrad: true, color1: '#f5d0fe', color2: '#c084fc', glowBlur: 46, glowCol: '#a855f7', anim: 'pulse', delay: 0.0 })
+        ]
+      },
+      {
+        id: 'gold_offer', name: '7. Ưu Đãi Vàng Gold', desc: 'Tiêu đề + Giá vàng rực',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'ƯU ĐÃI', size: 84, weight: '900', uppercase: true, anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'Vàng', font: 'Great Vibes', size: 120, color1: '#f3c60f', glowBlur: 28, glowCol: '#f3c60f', dx: 60, anim: 'pop', delay: 0.2 }),
+          mkBlk({ text: 'CHỈ TỪ 999K / LIỆU TRÌNH', kind: 'badge', size: 34, badgeBg: '#eab308', anim: 'slide_up', delay: 0.4 })
+        ]
+      },
+      {
+        id: 'real_estate', name: '8. BĐS Sang Trọng', desc: 'Tên dự án + Địa điểm',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Căn Hộ Mẫu', font: 'Great Vibes', size: 64, dx: -80, anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'IMPERIA SKY PARK', font: 'Playfair Display', size: 78, weight: '800', uppercase: true, anim: 'reveal', delay: 0.2 }),
+          mkBlk({ text: 'KĐT Nam An Khánh', icon: '📍', iconPos: 'left', size: 34, color1: '#cbd5e1', dx: 70, anim: 'slide_left', delay: 0.4 })
+        ]
+      },
+      {
+        id: 'cyan_modern', name: '9. Lệch Nhịp Cyan', desc: 'Trắng + Xanh Cyan hiện đại',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'dễ dàng', size: 88, weight: '900', dx: -40, anim: 'slide_left', delay: 0.0 }),
+          mkBlk({ text: 'chỉnh sửa', size: 92, weight: '900', color1: '#00d4ff', glowBlur: 24, glowCol: '#00d4ff', dx: 40, anim: 'slide_left', delay: 0.25 })
+        ]
+      },
+      {
+        id: 'gift_asym', name: '10. Tặng / Sale Lớn', desc: 'Từ khóa lớn + 2 dòng chi tiết',
+        layoutMode: 'asymmetric', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Tặng', font: 'Great Vibes', size: 150, color1: '#f3c60f', glowBlur: 20, glowCol: '#f3c60f', anim: 'pop', delay: 0.0 }),
+          mkBlk({ text: 'chăm sóc da', size: 52, weight: '700', anim: 'slide_left', delay: 0.2 }),
+          mkBlk({ text: 'gói chuyên sâu', size: 48, weight: '600', color1: '#cbd5e1', anim: 'slide_left', delay: 0.35 })
+        ]
+      },
+      {
+        id: 'stagger_living', name: '11. Sở Hữu Không Gian', desc: '3 tầng so le trái phải',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Sở Hữu', font: 'Dancing Script', size: 60, dx: -120, color1: '#94a3b8', anim: 'slide_left', delay: 0.0 }),
+          mkBlk({ text: 'Không Gian Sống', font: 'Playfair Display', size: 82, weight: '800', anim: 'reveal', delay: 0.2 }),
+          mkBlk({ text: 'Đẳng cấp', font: 'Great Vibes', size: 70, dx: 130, color1: '#f3c60f', anim: 'slide_up', delay: 0.45 })
+        ]
+      },
+      {
+        id: 'red_number', name: '12. Số Đỏ Nổi Bật', desc: 'Số 1 đỏ lớn + Chữ trắng',
+        layoutMode: 'asymmetric', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: '1', size: 230, weight: '900', color1: '#ef4444', glowBlur: 24, glowCol: '#ef4444', anim: 'pop', delay: 0.0 }),
+          mkBlk({ text: 'Căn Hộ', size: 68, weight: '800', anim: 'slide_left', delay: 0.2 }),
+          mkBlk({ text: 'Đáng sống', font: 'Great Vibes', size: 66, color1: '#fca5a5', anim: 'slide_up', delay: 0.35 })
+        ]
+      },
+      {
+        id: 'culinary', name: '13. Hương Vị Ẩm Thực', desc: 'Script cam + Đậm trắng',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Tinh hoa', font: 'Great Vibes', size: 64, color1: '#fb923c', anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'Đánh thức', font: 'Playfair Display', size: 96, weight: '900', anim: 'pop', delay: 0.2 }),
+          mkBlk({ text: 'Vị giác', font: 'Great Vibes', size: 68, color1: '#fb923c', dx: 50, anim: 'slide_up', delay: 0.4 })
+        ]
+      },
+      {
+        id: 'workflow_badge', name: '14. Quy Trình + Tag', desc: 'Số + Tiêu đề + Tag cam',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Điều chỉnh', font: 'Dancing Script', size: 64, color1: '#facc15', anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: '1 CLICK', size: 118, weight: '900', color1: '#fb923c', glowBlur: 26, glowCol: '#f97316', anim: 'pop', delay: 0.2 }),
+          mkBlk({ text: 'THAY ĐỔI NỘI DUNG', kind: 'badge', icon: '⚡', size: 32, badgeBg: '#f97316', anim: 'pop', delay: 0.45 })
+        ]
+      },
+      {
+        id: 'quote_author', name: '15. Trích Dẫn & Tác Giả', desc: 'Quote Serif nghiêng + Nguồn',
+        layoutMode: 'stack', bgStyle: 'card', bgColor: '#111827', bgAlpha: 72, bgBorderColor: '#38bdf8',
+        blocks: [
+          mkBlk({ text: '“Đổi góc máy mỗi 4 giây', font: 'Playfair Display', italic: true, size: 58, anim: 'typewriter', delay: 0.0 }),
+          mkBlk({ text: 'để giữ chân người xem.”', font: 'Playfair Display', italic: true, size: 58, anim: 'typewriter', delay: 0.45 }),
+          mkBlk({ text: '— Bí quyết dựng Reels', size: 34, color1: '#38bdf8', anim: 'slide_up', delay: 0.8 })
+        ]
+      },
+      {
+        id: 'caption_sparkle', name: '16. Phụ Đề Động + Icon', desc: 'Caption Talk-head + Lấp lánh',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Claude, ChatGPT', icon: '✨', iconPos: 'left', size: 64, weight: '800', strokeW: 4, strokeCol: '#000000', anim: 'pop', delay: 0.0 }),
+          mkBlk({ text: 'edit video sơ sài?', icon: '✨', iconPos: 'right', size: 64, weight: '800', color1: '#f9a8d4', strokeW: 4, strokeCol: '#000000', anim: 'pop', delay: 0.2 })
+        ]
+      },
+      {
+        id: 'lower_third', name: '17. Lower-Third MC', desc: 'Tên chuyên gia + Chức danh',
+        layoutMode: 'stack', bgStyle: 'card', bgColor: '#1e1b4b', bgAlpha: 82, bgBorderColor: '#818cf8',
+        blocks: [
+          mkBlk({ text: 'MINH ANH', icon: '🎬', iconPos: 'left', size: 64, weight: '900', anim: 'slide_left', delay: 0.0 }),
+          mkBlk({ text: 'Video Editor & AI Creator', size: 34, color1: '#a5b4fc', anim: 'slide_left', delay: 0.2 })
+        ]
+      },
+      {
+        id: 'cyber_tech', name: '18. Cyberpunk Tech', desc: 'Gradient Tím-Cyan + Glow mạnh',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'NEXT-GEN', size: 42, track: 10, color1: '#00d4ff', anim: 'typewriter', delay: 0.0 }),
+          mkBlk({ text: 'AI STUDIO', size: 116, weight: '900', italic: true, useGrad: true, color1: '#00d4ff', color2: '#d946ef', glowBlur: 34, glowCol: '#d946ef', anim: 'pop', delay: 0.25 })
+        ]
+      },
+      {
+        id: 'minimal_clean', name: '19. Minimalist Tinh Tế', desc: 'Chữ mảnh giãn rộng thanh lịch',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'BỘ SƯU TẬP', size: 36, weight: '400', track: 12, color1: '#cbd5e1', anim: 'reveal', delay: 0.0 }),
+          mkBlk({ text: '2026', font: 'Playfair Display', size: 136, weight: '800', anim: 'pop', delay: 0.2 })
+        ]
+      },
+      {
+        id: 'cta_outro', name: '20. CTA Cuối Video', desc: 'Kêu gọi + Nút bấm phát sáng',
+        layoutMode: 'stack', bgStyle: 'none',
+        blocks: [
+          mkBlk({ text: 'Bình luận "SKILL"', size: 66, weight: '900', anim: 'slide_up', delay: 0.0 }),
+          mkBlk({ text: 'NHẬN BỘ MẪU MIỄN PHÍ', kind: 'badge', icon: '🎁', iconPos: 'left', size: 36, badgeBg: '#7c3aed', anim: 'pop', delay: 0.25 })
+        ]
+      }
+    ];
+
+    let canvasW = 1080, canvasH = 1920;
+    let stageBgColor = 'transparent';
+    let globalState = {
+      aspect: '9:16',
+      presetId: 'sandwich',
+      layoutMode: 'stack',
+      align: 'center',
+      posX: 540, posY: 960, lineGap: 14,
+      bgStyle: 'none', bgColor: '#241447', bgAlpha: 55, bgBorderColor: '#a855f7',
+      totalDur: 3.0, exportWithBg: false
+    };
+    let blocks = [];
+    let selectedIdx = 0;
+    let timeSec = 3.0; // full static
+    let animRaf = null;
+
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function init() {
+      const grid = document.getElementById('presetGrid');
+      PRESETS.forEach(p => {
+        const b = document.createElement('button');
+        b.className = 'preset-card' + (p.id === globalState.presetId ? ' active' : '');
+        b.dataset.id = p.id;
+        b.innerHTML = `<div class="p-name">${p.name}</div><div class="p-desc">${p.desc}</div>`;
+        b.onclick = () => applyPreset(p.id);
+        grid.appendChild(b);
+      });
+
+      const ib = document.getElementById('iconBar');
+      QUICK_ICONS.forEach(ic => {
+        const btn = document.createElement('button');
+        btn.className = 'icon-chip';
+        btn.textContent = ic;
+        btn.onclick = () => {
+          if (!blocks[selectedIdx]) return;
+          blocks[selectedIdx].icon = ic;
+          document.getElementById('blkIcon').value = ic;
+          render();
+        };
+        ib.appendChild(btn);
+      });
+
+      applyPreset('sandwich', false);
+      setupDrag();
+      document.fonts.ready.then(() => render());
+    }
+
+    function applyPreset(id, play = true) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      globalState.presetId = id;
+      globalState.layoutMode = p.layoutMode || 'stack';
+      globalState.bgStyle = p.bgStyle || 'none';
+      if (p.bgColor) globalState.bgColor = p.bgColor;
+      if (p.bgAlpha !== undefined) globalState.bgAlpha = p.bgAlpha;
+      if (p.bgBorderColor) globalState.bgBorderColor = p.bgBorderColor;
+
+      blocks = JSON.parse(JSON.stringify(p.blocks));
+      selectedIdx = 0;
+
+      document.querySelectorAll('.preset-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.id === id);
+      });
+      syncGlobalUI();
+      renderBlockList();
+      syncBlockEditor();
+      if (play) playAnimation();
+      else render();
+    }
+
+    function addTextBlock() {
+      blocks.push(mkBlk({ text: `Khối bổ sung ${blocks.length + 1}`, size: 52, anim: 'slide_up', delay: Math.min(2.5, blocks.length * 0.2) }));
+      selectedIdx = blocks.length - 1;
+      renderBlockList();
+      syncBlockEditor();
+      render();
+      showToast('Đã thêm khối Text mới!');
+    }
+
+    function removeSelectedBlock() {
+      if (blocks.length <= 1) { showToast('Cần giữ lại ít nhất 1 khối Text!'); return; }
+      blocks.splice(selectedIdx, 1);
+      selectedIdx = Math.max(0, selectedIdx - 1);
+      renderBlockList();
+      syncBlockEditor();
+      render();
+    }
+
+    function renderBlockList() {
+      const list = document.getElementById('blockList');
+      list.innerHTML = '';
+      blocks.forEach((b, i) => {
+        const div = document.createElement('div');
+        div.className = 'block-item' + (i === selectedIdx ? ' active' : '');
+        const label = b.icon ? `${b.icon} ${b.text}` : b.text;
+        div.innerHTML = `
+          <div class="block-info">
+            <div class="block-title">${i + 1}. ${label || '(Trống)'}</div>
+            <div class="block-meta">${b.kind === 'badge' ? 'Badge' : b.font} • ${b.size}px • Anim: ${b.anim} (+${b.delay}s)</div>
+          </div>`;
+        div.onclick = () => { selectedIdx = i; renderBlockList(); syncBlockEditor(); };
+        list.appendChild(div);
+      });
+    }
+
+    function syncGlobalUI() {
+      ['layoutMode','posX','posY','lineGap','bgStyle','bgColor','bgAlpha','bgBorderColor','totalDur'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = globalState[id];
+      });
+      document.getElementById('aspectSelect').value = globalState.aspect;
+      document.getElementById('chkExportWithBg').checked = globalState.exportWithBg;
+      document.querySelectorAll('[data-align]').forEach(b => b.classList.toggle('active', b.dataset.align === globalState.align));
+      document.getElementById('valPosX').textContent = globalState.posX;
+      document.getElementById('valPosY').textContent = globalState.posY;
+      document.getElementById('valLineGap').textContent = globalState.lineGap;
+      document.getElementById('valBgAlpha').textContent = globalState.bgAlpha + '%';
+      document.getElementById('valTotalDur').textContent = globalState.totalDur + 's';
+    }
+
+    function syncBlockEditor() {
+      const b = blocks[selectedIdx];
+      if (!b) return;
+      document.getElementById('editingBlockLabel').textContent = `Đang sửa: Khối ${selectedIdx + 1}`;
+      document.getElementById('blkText').value = b.text;
+      document.getElementById('blkIcon').value = b.icon;
+      document.getElementById('blkIconPos').value = b.iconPos;
+      document.getElementById('blkKind').value = b.kind;
+      document.getElementById('blkFont').value = b.font;
+      document.getElementById('blkSize').value = b.size;
+      document.getElementById('blkTrack').value = b.track;
+      document.getElementById('blkDx').value = b.dx;
+      document.getElementById('blkWeight').value = b.weight;
+      document.getElementById('blkGrad').checked = b.useGrad;
+      document.getElementById('blkColor1').value = b.color1;
+      document.getElementById('blkColor2').value = b.color2;
+      document.getElementById('blkBgColor').value = b.badgeBg;
+      document.getElementById('blkStroke').value = b.strokeW;
+      document.getElementById('blkShadow').value = b.shadowBlur;
+      document.getElementById('blkGlow').value = b.glowBlur;
+      document.getElementById('blkStrokeCol').value = b.strokeCol;
+      document.getElementById('blkGlowCol').value = b.glowCol;
+      document.getElementById('blkAnim').value = b.anim;
+      document.getElementById('blkDelay').value = b.delay;
+      document.getElementById('blkDur').value = b.dur;
+
+      document.getElementById('btnBlkUpper').classList.toggle('active', b.uppercase);
+      document.getElementById('btnBlkItalic').classList.toggle('active', b.italic);
+
+      document.getElementById('valBlkSize').textContent = b.size;
+      document.getElementById('valBlkTrack').textContent = b.track;
+      document.getElementById('valBlkDx').textContent = b.dx;
+      document.getElementById('valBlkStroke').textContent = b.strokeW;
+      document.getElementById('valBlkShadow').textContent = b.shadowBlur;
+      document.getElementById('valBlkGlow').textContent = b.glowBlur;
+      document.getElementById('valBlkDelay').textContent = b.delay + 's';
+      document.getElementById('valBlkDur').textContent = b.dur + 's';
+    }
+
+    function setGlobal(k, v) { globalState[k] = v; syncGlobalUI(); render(); }
+    function setGlobalAlign(a) { globalState.align = a; syncGlobalUI(); render(); }
+    function setBlk(k, v) {
+      if (!blocks[selectedIdx]) return;
+      blocks[selectedIdx][k] = v;
+      syncBlockEditor();
+      renderBlockList();
+      render();
+    }
+    function toggleBlkBool(k) {
+      if (!blocks[selectedIdx]) return;
+      blocks[selectedIdx][k] = !blocks[selectedIdx][k];
+      syncBlockEditor();
+      render();
+    }
+
+    function changeAspect(val) {
+      globalState.aspect = val;
+      const cfg = ASPECTS[val];
+      canvasW = cfg.w; canvasH = cfg.h;
+      canvas.width = canvasW; canvas.height = canvasH;
+      const container = document.getElementById('canvasContainer');
+      container.style.aspectRatio = cfg.ratio;
+      if (val === '16:9') { container.style.height = 'auto'; container.style.width = '92%'; }
+      else { container.style.width = 'auto'; container.style.height = '100%'; }
+      document.getElementById('posX').max = canvasW - 80;
+      document.getElementById('posY').max = canvasH - 80;
+      globalState.posX = Math.round(canvasW / 2);
+      globalState.posY = Math.round(canvasH / 2);
+      syncGlobalUI(); render();
+    }
+
+    function hexToRgba(hex, a) {
+      const h = hex.replace('#', '');
+      return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
+    }
+    function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+    function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+    function drawRoundRect(c, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      c.beginPath(); c.moveTo(x + rad, y);
+      c.arcTo(x + w, y, x + w, y + h, rad); c.arcTo(x + w, y + h, x, y + h, rad);
+      c.arcTo(x, y + h, x, y, rad); c.arcTo(x, y, x + w, y, rad); c.closePath();
+    }
+
+    function measureTracking(c, txt, tr) {
+      if (!txt) return 0;
+      if (!tr) return c.measureText(txt).width;
+      let w = 0;
+      for (let i = 0; i < txt.length; i++) w += c.measureText(txt[i]).width + (i < txt.length - 1 ? tr : 0);
+      return w;
+    }
+
+    function drawTrackedText(c, txt, x, y, tr, align, stroke) {
+      if (!txt) return;
+      if (!tr) {
+        c.textAlign = align;
+        if (stroke) c.strokeText(txt, x, y);
+        c.fillText(txt, x, y);
+        return;
+      }
+      const tw = measureTracking(c, txt, tr);
+      let cx = align === 'center' ? x - tw / 2 : (align === 'right' ? x - tw : x);
+      c.textAlign = 'left';
+      for (let i = 0; i < txt.length; i++) {
+        if (stroke) c.strokeText(txt[i], cx, y);
+        c.fillText(txt[i], cx, y);
+        cx += c.measureText(txt[i]).width + tr;
+      }
+    }
+
+    function formatBlockString(b) {
+      let t = b.uppercase ? b.text.toUpperCase() : b.text;
+      if (b.icon) t = b.iconPos === 'left' ? `${b.icon} ${t}` : `${t} ${b.icon}`;
+      return t;
+    }
+
+    function render(targetCtx = ctx, tSec = timeSec, forExport = false) {
+      targetCtx.clearRect(0, 0, canvasW, canvasH);
+      if (forExport && globalState.exportWithBg && stageBgColor !== 'transparent') {
+        targetCtx.fillStyle = stageBgColor;
+        targetCtx.fillRect(0, 0, canvasW, canvasH);
+      }
+
+      targetCtx.save();
+      targetCtx.translate(globalState.posX, globalState.posY);
+
+      const gap = globalState.lineGap;
+      const layout = [];
+
+      if (globalState.layoutMode === 'asymmetric' && blocks.length >= 2) {
+        const b0 = blocks[0];
+        const s0 = formatBlockString(b0);
+        targetCtx.font = `${b0.italic ? 'italic ' : ''}${b0.weight} ${b0.size}px "${b0.font}", sans-serif`;
+        const w0 = measureTracking(targetCtx, s0, b0.track);
+
+        let maxRightW = 0;
+        let rightH = 0;
+        const rest = blocks.slice(1);
+        rest.forEach((b, idx) => {
+          const s = formatBlockString(b);
+          const h = b.kind === 'badge' ? b.size + 24 : b.size;
+          targetCtx.font = `${b.italic ? 'italic ' : ''}${b.weight} ${b.size}px "${b.font}", sans-serif`;
+          const w = measureTracking(targetCtx, s, b.track) + (b.kind === 'badge' ? 40 : 0);
+          maxRightW = Math.max(maxRightW, w);
+          rightH += h + (idx < rest.length - 1 ? gap : 0);
+        });
+
+        const totalW = w0 + 34 + maxRightW;
+        const leftX = -totalW / 2;
+        layout.push({ b: b0, str: s0, x: leftX + b0.dx, y: 0, align: 'left', w: w0, h: b0.size });
+
+        const rx = leftX + w0 + 34;
+        let cy = -rightH / 2;
+        rest.forEach(b => {
+          const s = formatBlockString(b);
+          const h = b.kind === 'badge' ? b.size + 24 : b.size;
+          cy += h / 2;
+          targetCtx.font = `${b.italic ? 'italic ' : ''}${b.weight} ${b.size}px "${b.font}", sans-serif`;
+          const w = measureTracking(targetCtx, s, b.track) + (b.kind === 'badge' ? 40 : 0);
+          layout.push({ b, str: s, x: rx + b.dx, y: cy, align: 'left', w, h });
+          cy += h / 2 + gap;
+        });
+      } else {
+        let totalH = 0;
+        blocks.forEach((b, i) => {
+          const h = b.kind === 'badge' ? b.size + 24 : b.size;
+          totalH += h + (i < blocks.length - 1 ? gap : 0);
+        });
+        let cy = -totalH / 2;
+        blocks.forEach(b => {
+          const s = formatBlockString(b);
+          const h = b.kind === 'badge' ? b.size + 24 : b.size;
+          cy += h / 2;
+          targetCtx.font = `${b.italic ? 'italic ' : ''}${b.weight} ${b.size}px "${b.font}", sans-serif`;
+          const w = measureTracking(targetCtx, s, b.track) + (b.kind === 'badge' ? 40 : 0);
+          layout.push({ b, str: s, x: b.dx, y: cy, align: globalState.align, w, h });
+          cy += h / 2 + gap;
+        });
+      }
+
+      // Draw Shared Pill / Card Background
+      if (globalState.bgStyle !== 'none' && layout.length) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        layout.forEach(it => {
+          const lx = it.align === 'center' ? it.x - it.w / 2 : (it.align === 'right' ? it.x - it.w : it.x);
+          minX = Math.min(minX, lx); maxX = Math.max(maxX, lx + it.w);
+          minY = Math.min(minY, it.y - it.h * 0.55); maxY = Math.max(maxY, it.y + it.h * 0.55);
+        });
+        const padX = 56, padY = 40;
+        const bx = minX - padX, by = minY - padY, bw = (maxX - minX) + padX * 2, bh = (maxY - minY) + padY * 2;
+        const rad = globalState.bgStyle === 'pill' ? bh / 2 : 34;
+
+        targetCtx.save();
+        targetCtx.shadowColor = globalState.bgBorderColor; targetCtx.shadowBlur = 22;
+        targetCtx.fillStyle = hexToRgba(globalState.bgColor, globalState.bgAlpha / 100);
+        drawRoundRect(targetCtx, bx, by, bw, bh, rad); targetCtx.fill();
+        targetCtx.lineWidth = 3.5; targetCtx.strokeStyle = globalState.bgBorderColor; targetCtx.stroke();
+        targetCtx.restore();
+      }
+
+      // Draw each block with its OWN animation!
+      layout.forEach(it => {
+        const b = it.b;
+        const localP = b.anim === 'none' ? 1 : clamp01((tSec - b.delay) / Math.max(0.1, b.dur));
+        if (b.anim !== 'none' && tSec < b.delay) return;
+
+        targetCtx.save();
+        let sc = 1, dx = 0, dy = 0, alpha = 1, glowM = 1, rev = 1, str = it.str;
+        if (b.anim === 'pop') { sc = 0.65 + 0.35 * easeOutBack(localP); alpha = clamp01(localP * 2); }
+        else if (b.anim === 'slide_up') { dy = (1 - easeOutCubic(localP)) * 60; alpha = clamp01(localP * 1.8); }
+        else if (b.anim === 'slide_left') { dx = (1 - easeOutCubic(localP)) * -80; alpha = clamp01(localP * 1.8); }
+        else if (b.anim === 'typewriter') { str = it.str.slice(0, Math.max(1, Math.round(it.str.length * localP))); }
+        else if (b.anim === 'reveal') { rev = easeOutCubic(localP); alpha = clamp01(localP * 2); }
+        else if (b.anim === 'pulse') { glowM = 0.7 + 0.6 * Math.sin(tSec * Math.PI * 3); }
+
+        targetCtx.globalAlpha = alpha;
+        targetCtx.translate(it.x + dx, it.y + dy);
+        targetCtx.scale(sc, sc);
+
+        if (rev < 1) {
+          targetCtx.beginPath();
+          targetCtx.rect(-it.w, -it.h, (it.w * 2 + 120) * rev, it.h * 2 + 80);
+          targetCtx.clip();
+        }
+
+        targetCtx.font = `${b.italic ? 'italic ' : ''}${b.weight} ${b.size}px "${b.font}", sans-serif`;
+        targetCtx.textBaseline = 'middle';
+
+        if (b.kind === 'badge') {
+          const bw = measureTracking(targetCtx, str, b.track) + 44, bh = b.size + 26;
+          const bx = it.align === 'center' ? -bw / 2 : (it.align === 'right' ? -bw : 0);
+          targetCtx.shadowColor = 'rgba(0,0,0,0.4)'; targetCtx.shadowBlur = 12;
+          targetCtx.fillStyle = b.badgeBg;
+          drawRoundRect(targetCtx, bx, -bh / 2, bw, bh, 14); targetCtx.fill();
+          targetCtx.shadowBlur = 0; targetCtx.fillStyle = '#ffffff';
+          drawTrackedText(targetCtx, str, bx + bw / 2, 1, b.track, 'center', false);
+          targetCtx.restore();
+          return;
+        }
+
+        if (b.useGrad) {
+          const g = targetCtx.createLinearGradient(-it.w / 2, -b.size / 2, it.w / 2, b.size / 2);
+          g.addColorStop(0, b.color1); g.addColorStop(1, b.color2);
+          targetCtx.fillStyle = g;
+        } else {
+          targetCtx.fillStyle = b.color1;
+        }
+
+        if (b.glowBlur > 0) {
+          targetCtx.save();
+          targetCtx.shadowColor = b.glowCol; targetCtx.shadowBlur = b.glowBlur * glowM;
+          drawTrackedText(targetCtx, str, 0, 0, b.track, it.align, false);
+          targetCtx.restore();
+        }
+
+        if (b.shadowBlur > 0) {
+          targetCtx.shadowColor = 'rgba(0,0,0,0.75)'; targetCtx.shadowBlur = b.shadowBlur; targetCtx.shadowOffsetY = 5;
+        }
+        if (b.strokeW > 0) {
+          targetCtx.lineWidth = b.strokeW; targetCtx.lineJoin = 'round'; targetCtx.strokeStyle = b.strokeCol;
+        }
+        drawTrackedText(targetCtx, str, 0, 0, b.track, it.align, b.strokeW > 0);
+        targetCtx.restore();
+      });
+
+      targetCtx.restore();
+    }
+
+    function setupDrag() {
+      const container = document.getElementById('canvasContainer');
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      container.addEventListener('pointerdown', e => {
+        dragging = true; sx = e.clientX; sy = e.clientY; ox = globalState.posX; oy = globalState.posY;
+        container.setPointerCapture(e.pointerId);
+      });
+      container.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const rect = container.getBoundingClientRect();
+        globalState.posX = Math.max(80, Math.min(canvasW - 80, Math.round(ox + (e.clientX - sx) * (canvasW / rect.width))));
+        globalState.posY = Math.max(80, Math.min(canvasH - 80, Math.round(oy + (e.clientY - sy) * (canvasH / rect.height))));
+        syncGlobalUI(); render();
+      });
+      container.addEventListener('pointerup', () => dragging = false);
+    }
+
+    function scrubProgress(p) {
+      timeSec = p * globalState.totalDur;
+      document.getElementById('scrubVal').textContent = Math.round(p * 100) + '%';
+      render(ctx, timeSec);
+    }
+
+    function playAnimation() {
+      if (animRaf) cancelAnimationFrame(animRaf);
+      const start = performance.now(), durMs = globalState.totalDur * 1000;
+      function step(now) {
+        const p = Math.min(1, (now - start) / durMs);
+        timeSec = p * globalState.totalDur;
+        document.getElementById('scrubRange').value = Math.round(p * 100);
+        document.getElementById('scrubVal').textContent = Math.round(p * 100) + '%';
+        render(ctx, timeSec);
+        if (p < 1) animRaf = requestAnimationFrame(step);
+      }
+      animRaf = requestAnimationFrame(step);
+    }
+
+    function exportPNG(autoCrop) {
+      const off = document.createElement('canvas');
+      off.width = canvasW; off.height = canvasH;
+      const octx = off.getContext('2d');
+      render(octx, timeSec, true);
+
+      let target = off;
+      if (autoCrop) {
+        const d = octx.getImageData(0, 0, canvasW, canvasH).data;
+        let minX = canvasW, minY = canvasH, maxX = 0, maxY = 0;
+        for (let y = 0; y < canvasH; y++) {
+          for (let x = 0; x < canvasW; x++) {
+            if (d[(y * canvasW + x) * 4 + 3] > 2) {
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX > minX && maxY > minY) {
+          const pad = 24;
+          minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+          maxX = Math.min(canvasW - 1, maxX + pad); maxY = Math.min(canvasH - 1, maxY + pad);
+          const cc = document.createElement('canvas');
+          cc.width = maxX - minX + 1; cc.height = maxY - minY + 1;
+          cc.getContext('2d').drawImage(off, minX, minY, cc.width, cc.height, 0, 0, cc.width, cc.height);
+          target = cc;
+        }
+      }
+      const a = document.createElement('a');
+      a.download = `text_${globalState.presetId}_${globalState.aspect.replace(':','x')}_${Date.now()}.png`;
+      a.href = target.toDataURL('image/png');
+      a.click();
+      showToast(autoCrop ? 'Đã xuất PNG cắt sát!' : `Đã xuất PNG (${canvasW}×${canvasH})!`);
+    }
+
+    function exportWebM() {
+      const btn = document.getElementById('btnExportWebm');
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+      btn.disabled = true; btn.textContent = '⏳ Đang ghi...';
+
+      const recC = document.createElement('canvas');
+      recC.width = canvasW; recC.height = canvasH;
+      const rctx = recC.getContext('2d');
+      const rec = new MediaRecorder(recC.captureStream(30), { mimeType: mime, videoBitsPerSecond: 6000000 });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = `text_anim_${globalState.presetId}_${Date.now()}.webm`;
+        a.click();
+        btn.disabled = false; btn.textContent = '🎬 Xuất WebM';
+        showToast('Đã xuất Video WebM thành công!');
+      };
+
+      rec.start();
+      const start = performance.now(), durMs = globalState.totalDur * 1000;
+      function recStep(now) {
+        const p = Math.min(1, (now - start) / durMs);
+        timeSec = p * globalState.totalDur;
+        render(rctx, timeSec, true);
+        render(ctx, timeSec, false);
+        if (p < 1) requestAnimationFrame(recStep);
+        else setTimeout(() => rec.stop(), 120);
+      }
+      requestAnimationFrame(recStep);
+    }
+
+    function saveJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ globalState, blocks }, null, 2)], { type: 'application/json' }));
+      a.download = `text_pro_${globalState.presetId}.json`;
+      a.click();
+      showToast('Đã lưu JSON!');
+    }
+
+    function loadJSON(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const p = JSON.parse(r.result);
+          if (p.globalState && p.blocks) {
+            globalState = { ...globalState, ...p.globalState };
+            blocks = p.blocks;
+            selectedIdx = 0;
+            changeAspect(globalState.aspect || '9:16');
+            syncGlobalUI(); renderBlockList(); syncBlockEditor(); render();
+            showToast('Đã nạp JSON!');
+          }
+        } catch { showToast('JSON không hợp lệ!'); }
+      };
+      r.readAsText(f);
+    }
+
+    function setStageBg(color, el) {
+      stageBgColor = color;
+      const c = document.getElementById('canvasContainer');
+      document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      if (el) el.classList.add('active');
+      if (color === 'transparent') { c.className = 'canvas-container bg-checker'; c.style.background = ''; }
+      else { c.className = 'canvas-container'; c.style.background = color; }
+    }
+
+    function toggleGuides(v) { document.getElementById('safeGuides').classList.toggle('visible', v); }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    init();
+  </script>
+</body>
+</html>
