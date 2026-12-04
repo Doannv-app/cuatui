@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carousel Studio</title>
+<style>
+:root{--bg:#121418;--panel:#1b1e25;--line:#2c313c;--txt:#e9ebf0;--mut:#8b93a3;--acc:#d4ad5a;--acc2:#e9c477}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.app{display:grid;grid-template-columns:400px 1fr;height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;padding:14px 16px 40px}
+main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;min-width:0}
+h1{font-size:17px;margin:0 0 4px;color:var(--acc2)}
+.sub{color:var(--mut);font-size:12.5px;margin-bottom:10px}
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#161920}
+summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+summary::before{content:"▸";color:var(--acc);transition:.15s}
+details[open]>summary::before{transform:rotate(90deg)}
+.body{padding:2px 12px 12px}
+.row{margin:9px 0}
+.row .lbl{display:flex;justify-content:space-between;color:var(--mut);font-size:12.5px;margin-bottom:3px}
+.row .lbl b{color:var(--txt);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=text],input[type=number],select{background:#0f1116;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 9px;font:inherit;width:100%}
+input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:6px;background:none;padding:2px;cursor:pointer}
+button{background:#262b36;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#1a1405;border-color:var(--acc);font-weight:700}
+button.pri:hover{background:var(--acc2)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.drop{border:2px dashed #3a4150;border-radius:10px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop:hover,.drop.on{border-color:var(--acc);color:var(--txt);background:#1d2029}
+.card{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#10131a}
+.card img{width:44px;height:44px;object-fit:cover;border-radius:5px;background:#222}
+.card .ops{display:flex;gap:3px}
+.card .ops button{padding:4px 7px;font-size:12px}
+.trow{display:grid;grid-template-columns:1fr 34px;gap:6px;margin:8px 0}
+.trow .mini{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mini label{font-size:12px;color:var(--mut)}
+.flex{display:flex;gap:8px;align-items:center}
+.stage{height:min(76vh,calc((100vw - 460px)*1.78));aspect-ratio:var(--ar,9/16);background:#000;border-radius:10px;overflow:hidden;box-shadow:0 8px 40px #0008;max-width:100%}
+canvas{width:100%;height:100%;display:block}
+.bar{display:flex;gap:10px;align-items:center;width:min(560px,100%)}
+.bar input{flex:1}
+.time{color:var(--mut);font-variant-numeric:tabular-nums;min-width:96px;text-align:right;font-size:12.5px}
+.exp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.exp select{width:auto}
+.prog{height:6px;background:#262b36;border-radius:4px;overflow:hidden;width:min(560px,100%)}
+.prog i{display:block;height:100%;width:0;background:var(--acc)}
+.msg{color:var(--mut);font-size:12.5px;text-align:center;min-height:18px}
+.msg a{color:var(--acc2);font-weight:700}
+.help{background:#1f232c;border-radius:8px;padding:9px 11px;color:var(--mut);font-size:12.5px;margin-bottom:6px}
+.help b{color:var(--txt)}
+.blk{border:1px solid var(--line);border-radius:8px;margin:6px 0;background:#10131a}.blk .h{display:flex;gap:4px;align-items:center;padding:6px 8px;cursor:pointer}.blk .h span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.blk .b{padding:2px 10px 10px;display:none}.blk.o .b{display:block}.g2,.g3{display:grid;gap:6px;margin:6px 0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.blk label{display:block;font-size:12px;color:var(--mut);margin-top:4px}.pal{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.pal button{padding:2px 6px;font-size:18px}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pgrid button{height:44px;font-size:12px;font-weight:700;border:2px solid transparent}.pgrid button.on{border-color:var(--acc)}.card input+input{margin-top:4px}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto}aside{border-right:0}.stage{height:70vh}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>Carousel Studio</h1>
+  <div class="sub">Tạo video card trượt ngang để import vào CapCut</div>
+  <div class="help"><b>3 bước:</b> ① Thêm ảnh card &amp; nhập nhãn giảm giá → ② chỉnh chữ, nền → ③ bấm <b>Xuất video</b> rồi import vào CapCut.</div>
+
+  <details open><summary>⓪ Mẫu trình bày (10 style)</summary><div class='body'><div class='pgrid' id='styles'></div><div class='sub' style='margin:12px 0 6px'>Bảng màu nhanh (chỉ đổi màu, giữ bố cục)</div><div class='pgrid' id='presets'></div></div></details>
+
+  <details open><summary>① Card (ảnh sản phẩm)</summary><div class="body">
+    <div class="drop" id="drop">Kéo thả ảnh card vào đây hoặc bấm để chọn<br><small>Chọn nhiều ảnh cùng lúc, tự xếp theo tên file (01, 02, 03…)</small></div>
+    <input type="file" id="fCards" accept="image/*" multiple hidden>
+    <div id="list"></div>
+    <div class="flex" style="margin-top:8px">
+      <input type="text" id="bulk" placeholder="vd: -10%">
+      <button id="bulkBtn" style="white-space:nowrap">Đặt cho tất cả</button>
+    </div>
+    <button id="clearBtn" style="margin-top:8px;width:100%">Xóa hết card</button>
+  </div></details>
+
+  <details open><summary>② Khối nội dung (chữ, icon, ảnh)</summary><div class="body">
+    <div class="row"><div class="lbl">Phông chữ</div>
+      <div class="flex"><select id="font"></select><button id="fontBtn" style="white-space:nowrap">Tải font…</button></div>
+      <input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2" hidden>
+    </div>
+    <div id='blocks'></div><div class='flex' style='flex-wrap:wrap;margin-top:6px'><button id='addText'>+ Chữ</button><button id='addIcon'>+ Icon</button><button id='addImg'>+ Ảnh</button></div><input type='file' id='fBlkImg' accept='image/*' hidden>
+    <div class="row"><div class="lbl">Logo (tùy chọn, PNG nền trong)</div>
+      <div class="flex"><button id="logoBtn">Chọn logo…</button><button id="logoDel">Bỏ logo</button></div>
+      <input type="file" id="fLogo" accept="image/*" hidden>
+    </div>
+    <div id="logoCtl"></div>
+  </div></details>
+
+  <details open><summary>③ Nền</summary><div class="body">
+    <div class="row"><div class="lbl">Màu nền / gradient</div><div class="flex"><input type="color" id="bgColor" value="#e8e8ec"><input type="color" id="bgColor2" value="#d8d8e0"><label class="flex" style="color:var(--mut)"><input type="checkbox" id="bgGrad" style="accent-color:var(--acc)"> Dùng gradient</label></div></div>
+    <div class="row"><div class="lbl">Ảnh hoặc video nền (tùy chọn)</div>
+      <div class="flex"><button id="bgBtn">Chọn ảnh/video…</button><button id="bgDel">Bỏ nền</button></div>
+      <input type="file" id="fBg" accept="image/*,video/*" hidden>
+    </div>
+    <div id="bgCtl"></div>
+  </div></details>
+
+  <details><summary>Nhịp chuyển động</summary><div class="body" id="timing"></div></details>
+  <details><summary>Bố cục card</summary><div class="body" id="layout"></div></details>
+  <details><summary>Nhãn giảm giá (-10%…)</summary><div class="body" id="labelCtl"></div></details>
+  <details><summary>Khung hình &amp; chất lượng</summary><div class="body">
+    <div class="row"><div class="lbl">Kích thước video</div>
+      <select id="size">
+        <option value="1080x1920">1080 × 1920 (9:16, Reels/TikTok)</option>
+        <option value="720x1280">720 × 1280 (9:16, nhẹ hơn)</option>
+        <option value="1080x1350">1080 × 1350 (4:5)</option>
+        <option value="1080x1080">1080 × 1080 (1:1)</option>
+      </select></div>
+    <div id="quality"></div>
+  </div></details>
+</aside>
+
+<main>
+  <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+  <div class="bar">
+    <button id="play">⏸ Dừng</button>
+    <input type="range" id="scrub" min="0" max="16" step="0.01" value="0">
+    <div class="time" id="time">0.0 / 16.0 s</div>
+  </div>
+  <div class="exp">
+    <button class="pri" id="exportBtn">⬇ Xuất video</button>
+    <select id="fmt"></select>
+    <select id="bitrate">
+      <option value="8000000">Chất lượng thường</option>
+      <option value="14000000" selected>Chất lượng cao</option>
+      <option value="24000000">Chất lượng rất cao</option>
+    </select>
+    <button id="pngBtn">Lưu ảnh khung hiện tại</button>
+  </div>
+  <div class="prog"><i id="bar"></i></div>
+  <div class="msg" id="msg">Khi xuất, video được ghi theo thời gian thật (video dài bao nhiêu giây thì chờ bấy nhiêu giây). Hãy giữ tab này ở phía trước.</div>
+</main>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const cv = $("#cv"), ctx = cv.getContext("2d");
+const layer = document.createElement("canvas"), lctx = layer.getContext("2d");
+const tmp = document.createElement("canvas"), tctx = tmp.getContext("2d");
+const bgSmall = document.createElement("canvas"), bctx = bgSmall.getContext("2d");
+
+/* ------------------------- STATE ------------------------- */
+const S = {
+  hold: 1.55, trans: 0.45, loops: 1,
+  cardW: 69, sideScale: 85, spacing: 95, cardY: 47, radius: 0,
+  labelOn: true, labelSize: 70, labelY: 72.5, labelColor: "#1e1e1e",
+  samples: 5, bgBlur: 18, bgColor: "#e8e8ec",
+  logoH: 6, logoY: 5, logoX: 50, fps: 30, font: "Arial", bg2: "", shadow: false, shadowC: "rgba(0,0,0,.35)", border: "#000", borderW: 0, layout: 'carousel', labelMode: 'fade', labelStroke: '', tshadow: false, blocksTop: false
+};
+const texts = [
+  { t: "TD CASA  |  BESPOKE INTERIORS", y: 3.5, size: 40, color: "#1e1e1e" },
+  { t: "16.11 — 21.12", y: 11.5, size: 40, color: "#1e1e1e" },
+  { t: "GRAND OPENING", y: 87.5, size: 52, color: "#1e1e1e" },
+  { t: "60 Phùng Khắc Khoan - td-casa.com", y: 91.5, size: 30, color: "#1e1e1e" }
+];
+let cards = [];           // {img, label, name}
+let logoImg = null;       // ảnh logo
+let bgEl = null, bgKind = null; // 'image' | 'video'
+let curT = 0, playing = true, t0 = 0, exporting = false;
+
+/* ------------------------- TIỆN ÍCH ------------------------- */
+const cycle = () => S.hold + S.trans;
+const total = () => Math.max(0.1, cards.length * cycle() * S.loops);
+const iw = i => i.naturalWidth || i.videoWidth || i.width;
+const ih = i => i.naturalHeight || i.videoHeight || i.height;
+const ease = t => { t = Math.max(0, Math.min(1, t)); return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; };
+
+function position(t) {
+  const c = cycle(), k = Math.floor(t / c), local = t - k * c;
+  return local < S.hold ? k : k + ease((local - S.hold) / S.trans);
+}
+function isMoving(t) { const l = t % cycle(); return l >= S.hold; }
+
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+/* ------------------------- VẼ ------------------------- */
+function drawBG() {
+  const W = cv.width, H = cv.height;
+  let fl = S.bgColor;
+  if (S.bg2) { fl = ctx.createLinearGradient(0, 0, W * .35, H); fl.addColorStop(0, S.bgColor); fl.addColorStop(1, S.bg2); }
+  ctx.fillStyle = fl; ctx.fillRect(0, 0, W, H);
+  if (!bgEl) return;
+  if (bgKind === "video" && bgEl.readyState < 2) return;
+  const sw = Math.round(W / 4), sh = Math.round(H / 4);
+  if (bgSmall.width !== sw) { bgSmall.width = sw; bgSmall.height = sh; }
+  const sc = Math.max(sw / iw(bgEl), sh / ih(bgEl));
+  const dw = iw(bgEl) * sc, dh = ih(bgEl) * sc;
+  bctx.save();
+  bctx.filter = S.bgBlur > 0 ? `blur(${S.bgBlur / 4}px)` : "none";
+  bctx.drawImage(bgEl, (sw - dw) / 2, (sh - dh) / 2, dw, dh);
+  bctx.restore();
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bgSmall, 0, 0, W, H);
+}
+
+function drawStatic(tt) {
+  const W = cv.width, H = cv.height, k = Math.min(W, H) / 1080;
+  if (logoImg) {
+    const h = H * S.logoH / 100, w = h * iw(logoImg) / ih(logoImg);
+    ctx.drawImage(logoImg, W * S.logoX / 100 - w / 2, H * S.logoY / 100, w, h);
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (!S.blocksTop) drawBlocks(ctx, tt, k);
+  for (const t of []) {
+    if (!t.t) continue;
+    ctx.fillStyle = t.color;
+    ctx.font = `700 ${t.size * k}px "${S.font}", Arial, sans-serif`;
+    ctx.fillText(t.t, W / 2, H * t.y / 100);
+  }
+}
+
+function drawCards(c, p) {
+  const W = cv.width, H = cv.height, k = Math.min(W, H) / 1080, n = cards.length;
+  const cw = Math.min(W, H * .75) * S.cardW / 100, sp = cw * S.spacing / 100, cy = H * S.cardY / 100;
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    const d = (((i - p + n / 2) % n) + n) % n - n / 2;
+    if (Math.abs(d) > 1.6) continue;
+    items.push({ i, d, s: 1 - (1 - S.sideScale / 100) * Math.min(Math.abs(d), 1) });
+  }
+  items.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  if (S.layout !== 'carousel') drawLayout(c, p, W, H, k);
+  for (const it of (S.layout === 'carousel' ? items : [])) {
+    const img = cards[it.i].img, w = cw * it.s, h = w * ih(img) / iw(img);
+    const x = W / 2 + it.d * sp - w / 2, y = cy - h / 2;
+    if (S.shadow) { c.save(); c.shadowColor = S.shadowC; c.shadowBlur = 40 * k; c.shadowOffsetY = 16 * k; c.fillStyle = "#fff"; rr(c, x, y, w, h, S.radius * k * it.s); c.fill(); c.restore(); }
+    c.save();
+    if (S.radius > 0) { rr(c, x, y, w, h, S.radius * k * it.s); c.clip(); }
+    c.drawImage(img, x, y, w, h);
+    c.restore();
+    if (S.borderW > 0) { c.save(); c.strokeStyle = S.border; c.lineWidth = S.borderW * k; rr(c, x, y, w, h, S.radius * k * it.s); c.stroke(); c.restore(); }
+  }
+  if (S.labelOn) {
+    const base = Math.floor(p + 1e-6), frac = p - base;
+    const stack = frac < 1e-3 ? [[base % n, 1]] :
+      [[base % n, Math.max(0, 1 - frac / .65)], [(base + 1) % n, Math.max(0, (frac - .35) / .65)]];
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `700 ${S.labelSize * k}px "${S.font}", Arial, sans-serif`;
+    c.fillStyle = S.labelColor;
+    for (const [idx, a] of stack) {
+      if (a <= 0) continue;
+      c.globalAlpha = a;
+      const ly = H * S.labelY / 100 + (S.labelMode === 'slide' ? (idx === base % n ? -1 : 1) * (1 - a) * 90 * k : 0);
+      if (S.tshadow) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 14 * k; }
+      if (S.labelStroke) { c.lineWidth = 8 * k; c.strokeStyle = S.labelStroke; c.strokeText(cards[idx].label || "", W / 2, ly); }
+      c.fillText(cards[idx].label || "", W / 2, ly);
+      if (cards[idx].sub) { c.font = `400 ${S.labelSize * .42 * k}px "${S.font}", Arial, sans-serif`; c.fillText(cards[idx].sub, W / 2, H * S.labelY / 100 + S.labelSize * .95 * k); c.font = `700 ${S.labelSize * k}px "${S.font}", Arial, sans-serif`; }
+    }
+    c.globalAlpha = 1; c.shadowColor = 'transparent';
+  }
+}
+
+function drawFrame(t, samples) {
+  TT = t;
+  const W = cv.width, H = cv.height;
+  drawBG();
+  drawStatic(t);
+  if (!cards.length) {
+    ctx.fillStyle = "#555"; ctx.font = `600 ${42 * W / 1080}px Arial`; ctx.textAlign = "center";
+    ctx.fillText("Thêm ảnh card ở bên trái", W / 2, H / 2);
+    return;
+  }
+  if (samples > 1 && isMoving(t)) {
+    if (layer.width !== W) { layer.width = tmp.width = W; layer.height = tmp.height = H; }
+    lctx.globalCompositeOperation = "source-over"; lctx.clearRect(0, 0, W, H);
+    const spread = 0.5 / S.fps;
+    for (let s = 0; s < samples; s++) {
+      const ts = t + (s / (samples - 1) - 0.5) * spread;
+      tctx.clearRect(0, 0, W, H);
+      drawCards(tctx, position(ts));
+      lctx.globalCompositeOperation = "lighter";
+      lctx.globalAlpha = 1 / samples;
+      lctx.drawImage(tmp, 0, 0);
+    }
+    lctx.globalAlpha = 1; lctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(layer, 0, 0);
+  } else {
+    drawCards(ctx, position(t));
+  }
+  if (S.blocksTop) drawBlocks(ctx, t, Math.min(W, H) / 1080);
+}
+
+function redraw() { if (!playing && !exporting) drawFrame(curT, 1); updateTime(); }
+function updateTime() {
+  const tt = total();
+  $("#scrub").max = tt.toFixed(2);
+  $("#scrub").value = curT;
+  $("#time").textContent = `${curT.toFixed(1)} / ${tt.toFixed(1)} s`;
+}
+
+/* ------------------------- VÒNG LẶP XEM TRƯỚC ------------------------- */
+function loop(now) {
+  if (playing && !exporting) {
+    curT = ((now - t0) / 1000) % total();
+    drawFrame(curT, 1); updateTime();
+  }
+  requestAnimationFrame(loop);
+}
+function setPlaying(v) {
+  playing = v; $("#play").textContent = v ? "⏸ Dừng" : "▶ Phát";
+  if (v) t0 = performance.now() - curT * 1000;
+  if (bgKind === "video") v ? bgEl.play() : bgEl.pause();
+}
+$("#play").onclick = () => setPlaying(!playing);
+$("#scrub").oninput = e => { curT = +e.target.value; setPlaying(false); drawFrame(curT, 1); updateTime(); };
+
+/* ------------------------- UI: SLIDER ------------------------- */
+const syncers = [];
+function slider(parent, key, label, min, max, step, unit = "", cb) {
+  const row = document.createElement("div"); row.className = "row";
+  row.innerHTML = `<div class="lbl"><span>${label}</span><b></b></div><input type="range" min="${min}" max="${max}" step="${step}">`;
+  const inp = row.querySelector("input"), out = row.querySelector("b");
+  const show = () => out.textContent = (+S[key]).toFixed(step < 1 ? (step < .1 ? 2 : 1) : 0) + unit;
+  inp.value = S[key]; show(); syncers.push(() => { inp.value = S[key]; show(); });
+  inp.oninput = () => { S[key] = +inp.value; show(); cb && cb(); redraw(); };
+  $(parent).appendChild(row);
+}
+slider("#timing", "hold", "Thời gian card đứng yên", .3, 4, .05, " s");
+slider("#timing", "trans", "Thời gian trượt", .15, 1.2, .05, " s");
+slider("#timing", "loops", "Số vòng lặp", 1, 5, 1, " vòng");
+slider("#layout", "cardW", "Độ rộng card", 40, 95, 1, "%");
+slider("#layout", "sideScale", "Tỉ lệ card hai bên", 50, 100, 1, "%");
+slider("#layout", "spacing", "Khoảng cách giữa các card", 60, 130, 1, "%");
+slider("#layout", "cardY", "Vị trí dọc của card", 20, 75, .5, "%");
+slider("#layout", "radius", "Bo góc card", 0, 80, 1, " px");
+slider("#labelCtl", "labelSize", "Cỡ chữ nhãn", 30, 160, 1, " px");
+slider("#labelCtl", "labelY", "Vị trí dọc của nhãn", 40, 95, .5, "%");
+slider("#bgCtl", "bgBlur", "Độ mờ nền", 0, 60, 1, " px");
+slider("#quality", "samples", "Độ mượt mờ chuyển động (1 = tắt)", 1, 12, 1, " mẫu");
+slider("#logoCtl", "logoH", "Chiều cao logo", 2, 20, .5, "%");
+slider("#logoCtl", "logoY", "Vị trí dọc logo", 0, 40, .5, "%");
+slider("#logoCtl", "logoX", "Vị trí ngang logo", 10, 90, 1, "%");
+
+// màu nhãn
+{
+  const r = document.createElement("div"); r.className = "row";
+  r.innerHTML = `<div class="lbl"><span>Màu chữ nhãn</span></div><div class="flex"><input type="color" id="labelColor" value="${S.labelColor}"><label class="flex" style="color:var(--mut)"><input type="checkbox" checked style="accent-color:var(--acc)"> Hiện nhãn</label></div>`;
+  const [col, chk] = r.querySelectorAll("input");
+  col.oninput = () => { S.labelColor = col.value; redraw(); };
+  chk.onchange = () => { S.labelOn = chk.checked; redraw(); };
+  $("#labelCtl").prepend(r);
+}
+$("#bgColor").oninput = e => { S.bgColor = e.target.value; redraw(); };
+$("#bgColor2").oninput = e => { if ($("#bgGrad").checked) { S.bg2 = e.target.value; redraw(); } };
+$("#bgGrad").onchange = e => { S.bg2 = e.target.checked ? $("#bgColor2").value : ""; redraw(); };
+
+/* ------------------------- UI: CHỮ ------------------------- */
+const names = ["Dòng đầu (tên thương hiệu)", "Dòng ngày tháng", "Dòng chân trang", "Dòng phụ chân trang"];
+[].forEach((t, i) => {
+  const d = document.createElement("div"); d.className = "trow";
+  d.innerHTML = `<input type="text" value="${t.t.replace(/"/g, "&quot;")}" placeholder="${names[i]}"><input type="color" value="${t.color}">
+  <div class="mini"><label>Cỡ chữ <input type="number" min="10" max="200" value="${t.size}"></label><label>Vị trí dọc % <input type="number" min="0" max="100" step=".5" value="${t.y}"></label></div>`;
+  const [tx, co, sz, yy] = d.querySelectorAll("input");
+  tx.oninput = () => { t.t = tx.value; redraw(); };
+  co.oninput = () => { t.color = co.value; redraw(); };
+  sz.oninput = () => { t.size = +sz.value; redraw(); };
+  yy.oninput = () => { t.y = +yy.value; redraw(); };
+  $("#texts").appendChild(d);
+});
+
+// font
+const fontSel = $("#font");
+["Arial", "Georgia", "Verdana", "Tahoma", "Trebuchet MS", "Times New Roman", "Impact", "Montserrat"].forEach(f => fontSel.add(new Option(f, f)));
+fontSel.onchange = () => { S.font = fontSel.value; redraw(); };
+$("#fontBtn").onclick = () => $("#fFont").click();
+$("#fFont").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const name = "Custom_" + f.name.replace(/\W+/g, "_");
+  const face = new FontFace(name, await f.arrayBuffer());
+  await face.load(); document.fonts.add(face);
+  fontSel.add(new Option("★ " + f.name, name)); fontSel.value = name; S.font = name; redraw();
+};
+
+/* ------------------------- UI: LOGO, NỀN ------------------------- */
+const loadImg = file => new Promise((res, rej) => {
+  const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file);
+});
+$("#logoBtn").onclick = () => $("#fLogo").click();
+$("#fLogo").onchange = async e => { if (e.target.files[0]) { logoImg = await loadImg(e.target.files[0]); redraw(); } e.target.value = ""; };
+$("#logoDel").onclick = () => { logoImg = null; redraw(); };
+
+$("#bgBtn").onclick = () => $("#fBg").click();
+$("#fBg").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (bgKind === "video") bgEl.pause();
+  if (f.type.startsWith("video")) {
+    const v = document.createElement("video");
+    v.muted = true; v.loop = true; v.playsInline = true; v.src = URL.createObjectURL(f);
+    await v.play().catch(() => {}); bgEl = v; bgKind = "video";
+    if (!playing) v.pause();
+  } else { bgEl = await loadImg(f); bgKind = "image"; }
+  redraw(); e.target.value = "";
+};
+$("#bgDel").onclick = () => { if (bgKind === "video") bgEl.pause(); bgEl = null; bgKind = null; redraw(); };
+
+/* ------------------------- UI: DANH SÁCH CARD ------------------------- */
+function renderList() {
+  const box = $("#list"); box.innerHTML = "";
+  cards.forEach((c, i) => {
+    const d = document.createElement("div"); d.className = "card";
+    const th = document.createElement("img"); th.src = c.url;
+    const inp = document.createElement("input"); inp.type = "text"; inp.value = c.label; inp.placeholder = "Nhãn, vd -10%";
+    inp.oninput = () => { c.label = inp.value; redraw(); };
+    const sub = document.createElement("input"); sub.type = "text"; sub.value = c.sub || ""; sub.placeholder = "Dòng phụ (tùy chọn)";
+    sub.oninput = () => { c.sub = sub.value; redraw(); };
+    const ops = document.createElement("div"); ops.className = "ops";
+    const mk = (txt, fn, dis) => { const b = document.createElement("button"); b.textContent = txt; b.disabled = dis; b.onclick = fn; ops.appendChild(b); };
+    mk("↑", () => { [cards[i - 1], cards[i]] = [cards[i], cards[i - 1]]; renderList(); redraw(); }, i === 0);
+    mk("↓", () => { [cards[i + 1], cards[i]] = [cards[i], cards[i + 1]]; renderList(); redraw(); }, i === cards.length - 1);
+    mk("✕", () => { cards.splice(i, 1); renderList(); redraw(); });
+    const col = document.createElement("div"); col.append(inp, sub); d.append(th, col, ops); box.appendChild(d);
+  });
+  if (!cards.length) box.innerHTML = '<div class="sub" style="margin:8px 0">Chưa có card nào.</div>';
+}
+async function addFiles(files) {
+  files = [...files].filter(f => f.type.startsWith("image/"))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const last = cards.length ? cards[cards.length - 1].label : "-10%";
+  for (const f of files) {
+    const img = await loadImg(f);
+    cards.push({ img, label: last, name: f.name, url: img.src });
+  }
+  renderList(); redraw();
+}
+const drop = $("#drop");
+drop.onclick = () => $("#fCards").click();
+$("#fCards").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("on"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("on"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+$("#bulkBtn").onclick = () => { const v = $("#bulk").value; cards.forEach(c => c.label = v); renderList(); redraw(); };
+$("#clearBtn").onclick = () => { cards = []; renderList(); curT = 0; redraw(); };
+
+/* ------------------------- KÍCH THƯỚC ------------------------- */
+function applySize() {
+  const [w, h] = $("#size").value.split("x").map(Number);
+  cv.width = w; cv.height = h; layer.width = tmp.width = w; layer.height = tmp.height = h;
+  bgSmall.width = 0;
+  fitStage();
+  redraw(); if (playing) drawFrame(curT, 1);
+}
+$("#size").onchange = applySize;
+
+/* ------------------------- XUẤT VIDEO ------------------------- */
+const MIMES = [
+  ["video/mp4;codecs=avc1.640028", "MP4 (khuyên dùng cho CapCut)", "mp4"],
+  ["video/mp4;codecs=avc1", "MP4 (H.264)", "mp4"],
+  ["video/mp4", "MP4", "mp4"],
+  ["video/webm;codecs=vp9", "WebM (VP9)", "webm"],
+  ["video/webm;codecs=vp8", "WebM (VP8)", "webm"],
+  ["video/webm", "WebM", "webm"]
+];
+const okMimes = MIMES.filter(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m[0]));
+const seen = new Set();
+okMimes.forEach(m => { const key = m[2]; if (seen.has(key)) return; seen.add(key); $("#fmt").add(new Option(m[1], m[0])); });
+if (!okMimes.length) $("#msg").textContent = "Trình duyệt này không hỗ trợ xuất video. Hãy mở file bằng Google Chrome hoặc Microsoft Edge.";
+
+let lastExport = null;
+async function saveBlob(blob, fname) {
+  const dl = await (window.claude && claude.use ? claude.use("downloads") : null);
+  if (!dl) { $("#msg").textContent = "Chế độ lưu file không khả dụng ở đây. Hãy mở trang này trong Claude trên máy tính để lưu video."; return; }
+  try { await dl.save({ filename: fname, data: blob }); }
+  catch (e) { if (!e || e.code !== "declined") $("#msg").innerHTML += " (Chưa lưu được: " + ((e && e.code) || "lỗi") + ")"; }
+}
+$("#exportBtn").onclick = async () => {
+  if (exporting) return;
+  if (!cards.length) { alert("Hãy thêm ít nhất 1 ảnh card trước khi xuất."); return; }
+  if (!okMimes.length) return;
+  const mime = $("#fmt").value, ext = (MIMES.find(m => m[0] === mime) || [])[2] || "webm";
+  setPlaying(false); exporting = true; $("#exportBtn").disabled = true;
+  const dur = total(), fps = S.fps;
+  drawFrame(0, S.samples);
+  let stream = cv.captureStream(0), track = stream.getVideoTracks()[0];
+  if (!track.requestFrame) { stream = cv.captureStream(fps); track = stream.getVideoTracks()[0]; }
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: +$("#bitrate").value });
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  const stopped = new Promise(r => rec.onstop = r);
+  if (bgKind === "video") { bgEl.currentTime = 0; bgEl.play(); }
+  $("#msg").textContent = "Đang ghi video… giữ tab này ở phía trước, đừng chuyển sang cửa sổ khác.";
+  rec.start(); if (track.requestFrame) track.requestFrame();
+  const start = performance.now();
+  await new Promise(res => {
+    const step = () => {
+      const el = (performance.now() - start) / 1000;
+      if (el >= dur) return res();
+      drawFrame(el, S.samples);
+      if (track.requestFrame) track.requestFrame();
+      $("#bar").style.width = (100 * el / dur).toFixed(1) + "%";
+      $("#time").textContent = `${el.toFixed(1)} / ${dur.toFixed(1)} s`;
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  drawFrame(Math.max(0, dur - 0.001), S.samples); if (track.requestFrame) track.requestFrame();
+  await new Promise(r => setTimeout(r, 150));
+  rec.stop(); await stopped;
+  const blob = new Blob(chunks, { type: mime.split(";")[0] });
+  const fname = `carousel_${Date.now()}.${ext}`;
+  lastExport = { blob, fname };
+  const sizeMB = (blob.size / 1048576).toFixed(1);
+  $("#msg").innerHTML = `Xong! <b>${fname}</b> (${sizeMB} MB). <a href="#" id="saveAgain">Bấm vào đây để lưu về máy</a>.`;
+  $("#saveAgain").onclick = ev => { ev.preventDefault(); saveBlob(blob, fname); };
+  saveBlob(blob, fname);
+  $("#bar").style.width = "100%";
+  exporting = false; $("#exportBtn").disabled = false; curT = 0; setPlaying(true);
+};
+
+$("#pngBtn").onclick = () => {
+  drawFrame(curT, 1);
+  cv.toBlob(b => b && saveBlob(b, "khung_hinh.png"), "image/png");
+};
+
+/* ===== KHỐI NỘI DUNG · ANIMATION · MẪU · TỶ LỆ ===== */
+const bEl = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const ANIMS = [['none','Không'],['fade','Mờ dần'],['up','Trượt lên'],['down','Trượt xuống'],['left','Trượt từ trái'],['right','Trượt từ phải'],['zoom','Phóng to'],['pop','Nảy'],['spin','Xoay vào'],['type','Gõ chữ'],['pulse','Nhịp đập (lặp)'],['float','Lơ lửng (lặp)']];
+const EMOJI = ['⭐','✨','🔥','❤️','🎉','🎁','💎','🏷️','✅','➜','📍','☎️','🛋️','🏠','💥','👑'];
+const mkB = o => Object.assign({ type: 'text', content: '', x: 50, y: 50, size: 48, color: '#1e1e1e', bold: true, font: '', anim: 'fade', delay: 0, dur: .6 }, o);
+let blocks = texts.map((t, i) => mkB({ content: t.t, y: t.y, size: t.size, color: t.color, anim: i < 2 ? 'fade' : 'up', delay: i * .2 }));
+blocks.push(mkB({ type: 'icon', content: '✨', x: 20, y: 87.5, size: 56, bold: false, anim: 'pop', delay: .9 }), mkB({ type: 'icon', content: '✨', x: 80, y: 87.5, size: 56, bold: false, anim: 'pop', delay: 1.1 }));
+let pendBlock = null;
+
+function drawBlocks(c, t, k) {
+  const W = cv.width, H = cv.height;
+  for (const b of blocks) {
+    if (t < b.delay) continue;
+    const p = Math.min(1, (t - b.delay) / Math.max(.05, b.dur)), e = 1 - Math.pow(1 - p, 3), a = b.anim;
+    let al = 1, dx = 0, dy = 0, sc = 1, rot = 0, txt = b.content || '';
+    if (a === 'fade') al = p;
+    else if (a === 'up') { al = p; dy = (1 - e) * 70 * k; }
+    else if (a === 'down') { al = p; dy = -(1 - e) * 70 * k; }
+    else if (a === 'left') { al = p; dx = -(1 - e) * W * .35; }
+    else if (a === 'right') { al = p; dx = (1 - e) * W * .35; }
+    else if (a === 'zoom') { al = p; sc = .3 + .7 * e; }
+    else if (a === 'pop') { sc = Math.max(.001, 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2)); al = Math.min(1, p * 4); }
+    else if (a === 'spin') { al = p; rot = (1 - e) * Math.PI * 2; sc = .3 + .7 * e; }
+    else if (a === 'type' && b.type !== 'image') { const ch = Array.from(txt); txt = ch.slice(0, Math.ceil(ch.length * p)).join(''); }
+    else if (a === 'pulse') sc = 1 + .07 * Math.sin((t - b.delay) * 7.5);
+    else if (a === 'float') dy = Math.sin((t - b.delay) * 3.2) * 14 * k;
+    c.save(); c.globalAlpha = al;
+    c.translate(W * b.x / 100 + dx, H * b.y / 100 + dy);
+    if (rot) c.rotate(rot);
+    c.scale(sc, sc);
+    if (b.type === 'image') { if (b.img) { const h = b.size * k, w = h * iw(b.img) / ih(b.img); c.drawImage(b.img, -w / 2, -h / 2, w, h); } }
+    else {
+      if (S.tshadow) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 14 * k; }
+      c.fillStyle = b.color; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `${b.bold ? 700 : 400} ${b.size * k}px '${b.font || S.font}', 'Apple Color Emoji', 'Segoe UI Emoji', Arial, sans-serif`;
+      const ls = txt.split('\n');
+      ls.forEach((l, i) => c.fillText(l, 0, (i - (ls.length - 1) / 2) * b.size * k * 1.25));
+    }
+    c.restore();
+  }
+}
+
+function renderBlocks() {
+  const box = $('#blocks'); box.innerHTML = '';
+  blocks.forEach((b, i) => {
+    const w = bEl('div', 'blk' + (b.open ? ' o' : '')), h = bEl('div', 'h'), sp = bEl('span');
+    const lab = () => (b.type === 'icon' ? 'Icon · ' : b.type === 'image' ? 'Ảnh' : 'Chữ · ') + (b.type === 'image' ? '' : (b.content || '').replace(/\s+/g, ' '));
+    sp.textContent = lab(); h.append(sp);
+    const mk = (txt, fn, dis) => { const x = bEl('button'); x.textContent = txt; x.style.padding = '2px 7px'; x.disabled = !!dis; x.onclick = ev => { ev.stopPropagation(); fn(); }; h.append(x); };
+    mk('↑', () => { [blocks[i - 1], blocks[i]] = [blocks[i], blocks[i - 1]]; renderBlocks(); redraw(); }, i === 0);
+    mk('↓', () => { [blocks[i + 1], blocks[i]] = [blocks[i], blocks[i + 1]]; renderBlocks(); redraw(); }, i === blocks.length - 1);
+    mk('⧉', () => { blocks.splice(i + 1, 0, { ...b, open: true }); renderBlocks(); redraw(); });
+    mk('✕', () => { blocks.splice(i, 1); renderBlocks(); redraw(); });
+    h.onclick = () => { b.open = !b.open; w.classList.toggle('o'); };
+    const im = b.type === 'image', body = bEl('div', 'b');
+    body.innerHTML = `${im ? `<button data-img>Đổi ảnh…</button>` : `<textarea data-k='content' rows='2' style='width:100%;background:#0f1116;border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:7px 9px;font:inherit;resize:vertical'></textarea>`}
+${b.type === 'icon' ? `<div class='pal'>${EMOJI.map(e => `<button data-e='${e}'>${e}</button>`).join('')}</div>` : ''}
+<div class='g3'><label>Màu<input type='color' data-k='color'></label><label>Cỡ<input type='number' data-k='size' min='8' max='600'></label>${im ? '' : `<label>Đậm<input type='checkbox' data-k='bold'></label>`}</div>
+<div class='g2'><label>Ngang %<input type='number' data-k='x' step='1'></label><label>Dọc %<input type='number' data-k='y' step='.5'></label></div>
+${im ? '' : `<label>Font<select data-k='font'><option value=''>Mặc định</option>${[...fontSel.options].map(o => `<option value='${o.value}'>${o.text}</option>`).join('')}</select></label>`}
+<label>Animation<select data-k='anim'>${ANIMS.map(a => `<option value='${a[0]}'>${a[1]}</option>`).join('')}</select></label>
+<div class='g3'><label>Trễ (giây)<input type='number' data-k='delay' step='.1' min='0'></label><label>Thời lượng (giây)<input type='number' data-k='dur' step='.1' min='.1'></label><label>&nbsp;<button data-play>▶ Xem thử</button></label></div>`;
+    body.querySelectorAll('[data-k]').forEach(el => {
+      const k = el.dataset.k;
+      if (el.type === 'checkbox') el.checked = !!b[k]; else el.value = b[k];
+      el.oninput = el.onchange = () => { b[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value : el.value; if (k === 'content') sp.textContent = lab(); redraw(); };
+    });
+    body.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { b.content = x.dataset.e; body.querySelector('[data-k=content]').value = b.content; sp.textContent = lab(); redraw(); });
+    const bi = body.querySelector('[data-img]'); if (bi) bi.onclick = () => { pendBlock = b; $('#fBlkImg').click(); };
+    body.querySelector('[data-play]').onclick = () => { curT = 0; setPlaying(true); };
+    w.append(h, body); box.append(w);
+  });
+}
+$('#addText').onclick = () => { blocks.push(mkB({ content: 'Nội dung mới', open: true })); renderBlocks(); redraw(); };
+$('#addIcon').onclick = () => { blocks.push(mkB({ type: 'icon', content: '⭐', y: 30, size: 90, bold: false, anim: 'pop', open: true })); renderBlocks(); redraw(); };
+$('#addImg').onclick = () => { pendBlock = null; $('#fBlkImg').click(); };
+$('#fBlkImg').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const im = await loadImg(f);
+  if (pendBlock) pendBlock.img = im; else blocks.push(mkB({ type: 'image', img: im, y: 20, size: 160, bold: false, open: true }));
+  pendBlock = null; renderBlocks(); redraw();
+};
+
+/* Mẫu trình bày */
+const PRESETS = [
+  { n: '1 · Classic Sáng', g: ['#e8e8ec'], ink: '#1e1e1e', ink2: '#1e1e1e', lab: '#1e1e1e', f: 'Arial', r: 0, cw: 69 },
+  { n: '2 · Luxury Đen Vàng', g: ['#0f0f12', '#2a2418'], ink: '#e9c477', ink2: '#e9c477', lab: '#e9c477', f: 'Georgia', r: 8, sh: 1, bd: 4, bdc: '#d4ad5a', cw: 66 },
+  { n: '3 · Pastel Hồng', g: ['#ffe3ea', '#ffc9d8'], ink: '#8a2d4b', ink2: '#8a2d4b', lab: '#c2185b', f: 'Trebuchet MS', r: 44, sh: 1, cw: 66 },
+  { n: '4 · Navy Hiện đại', g: ['#0b1e3b', '#1d4580'], ink: '#ffffff', ink2: '#cfe6ff', lab: '#7dd3fc', f: 'Verdana', r: 24, sh: 1, cw: 68 },
+  { n: '5 · Minimal Trắng', g: ['#ffffff'], ink: '#111111', ink2: '#111111', lab: '#111111', f: 'Arial', r: 0, bd: 2, bdc: '#111111', cw: 62 },
+  { n: '6 · Sale Đỏ', g: ['#c8102e', '#6e0a1a'], ink: '#ffffff', ink2: '#ffe66d', lab: '#ffe66d', f: 'Impact', r: 14, sh: 1, cw: 70 },
+  { n: '7 · Mint Tươi', g: ['#d8f5ea', '#a9e5cf'], ink: '#0b4a3a', ink2: '#0b4a3a', lab: '#0b4a3a', f: 'Tahoma', r: 60, sh: 1, cw: 66 },
+  { n: '8 · Hoàng hôn', g: ['#ff6a5c', '#ffb36b'], ink: '#ffffff', ink2: '#ffffff', lab: '#ffffff', f: 'Trebuchet MS', r: 30, sh: 1, cw: 68 },
+  { n: '9 · Neon Tối', g: ['#0a0a1f', '#2a0b4d'], ink: '#e0e0ff', ink2: '#e0e0ff', lab: '#00f0ff', f: 'Impact', r: 20, sh: 1, sc: 'rgba(0,240,255,.7)', bd: 4, bdc: '#00f0ff', cw: 66 },
+  { n: '10 · Vintage Giấy', g: ['#f1e6d0', '#e2d0ab'], ink: '#5a3a1a', ink2: '#5a3a1a', lab: '#8b2f1a', f: 'Times New Roman', r: 6, bd: 6, bdc: '#5a3a1a', cw: 66 }
+];
+function applyPreset(i) {
+  const p = PRESETS[i];
+  Object.assign(S, { bgColor: p.g[0], bg2: p.g[1] || '', labelColor: p.lab, font: p.f, shadow: !!p.sh, shadowC: p.sc || 'rgba(0,0,0,.35)', border: p.bdc || '#000', borderW: p.bd || 0 });
+  blocks.forEach(b => { if (b.type === 'text') b.color = b.y < 50 ? p.ink : p.ink2; });
+  syncers.forEach(f => f());
+  $('#bgColor').value = p.g[0]; $('#bgColor2').value = p.g[1] || p.g[0]; $('#bgGrad').checked = !!p.g[1];
+  $('#labelColor').value = p.lab; fontSel.value = p.f;
+  document.querySelectorAll('#presets button').forEach((b, j) => b.classList.toggle('on', j === i));
+  renderBlocks(); redraw();
+}
+PRESETS.forEach((p, i) => {
+  const b = bEl('button', i === 0 ? 'on' : '', p.n);
+  b.style.background = p.g[1] ? `linear-gradient(135deg,${p.g[0]},${p.g[1]})` : p.g[0]; b.style.color = p.ink;
+  b.onclick = () => applyPreset(i); $('#presets').append(b);
+});
+
+/* Tỷ lệ khung hình */
+[['1080x1440', '1080 × 1440 (3:4)'], ['1920x1080', '1920 × 1080 (16:9, YouTube)'], ['1440x1080', '1440 × 1080 (4:3)']].forEach(o => $('#size').add(new Option(o[1], o[0])));
+const RATIOS = [['9:16', '1080x1920'], ['1:1', '1080x1080'], ['4:5', '1080x1350'], ['3:4', '1080x1440'], ['16:9', '1920x1080'], ['4:3', '1440x1080']];
+const chips = bEl('div', 'exp');
+function markChips() { chips.querySelectorAll('button').forEach(b => { b.style.borderColor = b.dataset.v === $('#size').value ? 'var(--acc)' : ''; }); }
+RATIOS.forEach(([r, v]) => { const b = bEl('button', '', r); b.dataset.v = v; b.onclick = () => { $('#size').value = v; applySize(); markChips(); }; chips.append(b); });
+document.querySelector('.bar').before(chips);
+$('#size').addEventListener('change', markChips); markChips();
+function fitStage() {
+  const w = cv.width, h = cv.height, aw = Math.max(240, innerWidth > 900 ? Math.min(innerWidth - 440, 980) : innerWidth - 32), ah = Math.max(240, innerHeight - 230), sc = Math.min(aw / w, ah / h), st = $('#stage');
+  st.style.width = Math.round(w * sc) + 'px'; st.style.height = Math.round(h * sc) + 'px';
+}
+/* ===== 10 STYLE BỐ CỤC KHÁC NHAU ===== */
+let TT = 0;
+function drawLayout(c, p, W, H, k) {
+  const n = cards.length, L = S.layout, U = Math.min(W, H * .75), cx = W / 2, cy = H * S.cardY / 100, cw = U * S.cardW / 100;
+  const base = Math.floor(p + 1e-6), fr = p - base, items = [], cyc = cycle(), kb = 1 + .08 * (TT % cyc) / cyc;
+  const rn = i => ((i * 7919) % 13 - 6) * .012;
+  let clip = null;
+  const push = (i, o) => items.push(Object.assign({ i, al: 1, rot: 0, z: 0, sx: 1, sy: 1 }, o));
+  if (L === 'split') clip = H >= W ? { x: 0, y: 0, w: W, h: H * .6 } : { x: 0, y: 0, w: W * .55, h: H };
+  if (L === 'circle') { const bw = U * .86; clip = { x: cx - bw / 2, y: cy - bw / 2, w: bw, h: bw, r: S.radius * k }; }
+  for (let i = 0; i < n; i++) {
+    let d = ((i - p) % n + n) % n; if (d > n / 2) d -= n;
+    const a = Math.abs(d);
+    if (L === 'stack') {
+      let q = ((i - p) % n + n) % n; if (q > n - 1) q -= n;
+      const sg = i % 2 ? 1 : -1;
+      if (q < 0) push(i, { cx: cx - q * W * 1.1, cy: cy - q * 50 * k, w: cw, rot: -q * .45, al: 1 + q * .8, z: 50 });
+      else if (q < 3.2) push(i, { cx: cx + sg * q * 14 * k, cy: cy + q * 36 * k, w: cw * (1 - .07 * q), rot: sg * .03 * q, z: -q });
+    } else if (L === 'vertical') {
+      if (a < 1.7) { const bw = U * .88; push(i, { cx, cy: cy + d * (bw * .5 + 30 * k), w: bw, h: bw * .5, al: 1 - .55 * Math.min(a, 1), z: -a }); }
+    } else if (L === 'full') {
+      if (d > -1 && d < 1) push(i, { cx, cy: H / 2, w: W * kb, h: H * kb, al: d > 0 ? 1 - d : 1, z: d > 0 ? 1 : 0 });
+    } else if (L === 'split') {
+      if (a < 1.01) push(i, { cx: clip.x + clip.w / 2 + d * clip.w, cy: clip.y + clip.h / 2, w: clip.w * (1 + .06 * a), h: clip.h * (1 + .06 * a) });
+    } else if (L === 'coverflow') {
+      if (a < 3) push(i, { cx: cx + (a < 1 ? d * .34 * W : Math.sign(d) * (.34 + (a - 1) * .13) * W), cy, w: cw * (1 - .3 * Math.min(a, 1)), sx: a < 1 ? 1 - .45 * a : .55, sy: 1 - .12 * Math.min(a, 1), z: -a, refl: 1, al: 1 - Math.max(0, a - 2) });
+    } else if (L === 'polaroid') {
+      if ((d <= 0 && a < 3.5) || (d > 0 && d <= 1)) { const dr = d > 0 ? d : 0; push(i, { cx: cx + rn(i) * W * .6 + dr * W * .12, cy: cy - dr * H * .9 + (d < 0 ? a * 6 * k : 0), w: cw * .86, rot: rn(i) * 2 + dr * .6, z: d > 0 ? 99 : d, frame: 1 }); }
+    } else if (L === 'wheel') {
+      const th = d * 2 * Math.PI / Math.min(n, 6);
+      if (Math.abs(th) < 1.9) { const co = Math.max(Math.cos(th), 0); push(i, { cx: cx + Math.sin(th) * W * .42, cy: cy + (1 - Math.cos(th)) * H * .12, w: cw * (.55 + .45 * co), rot: th * .35, al: .35 + .65 * co, z: Math.cos(th) }); }
+    } else if (L === 'circle') {
+      if (i === base % n) push(i, { cx, cy, w: clip.w, h: clip.h });
+      if (i === (base + 1) % n && fr > 1e-3) push(i, { cx, cy, w: clip.w, h: clip.h, z: 1, circ: fr * .62 * Math.hypot(clip.w, clip.h) });
+    } else if (L === 'diag') {
+      if (a < 2.2) { const th = -.2, st = cw * 1.1; push(i, { cx: cx + d * st * Math.cos(th), cy: cy + d * st * Math.sin(th), w: cw * (a < 1 ? 1.1 - .1 * a : 1), rot: th, al: 1 - .3 * Math.min(a, 1.5), z: -a }); }
+    }
+  }
+  items.sort((x, y) => x.z - y.z);
+  c.save();
+  if (clip) { rr(c, clip.x, clip.y, clip.w, clip.h, clip.r || 0); c.clip(); }
+  for (const it of items) {
+    const img = cards[it.i].img, ar = ih(img) / iw(img), dw = it.w * it.sx, dh = (it.h || it.w * ar) * it.sy;
+    c.save(); c.globalAlpha = Math.max(0, it.al); c.translate(it.cx, it.cy); if (it.rot) c.rotate(it.rot);
+    if (it.circ) { c.beginPath(); c.arc(0, 0, it.circ, 0, 7); c.clip(); }
+    if (it.frame) { const pd = 22 * k, bt = 80 * k; c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 30 * k; c.shadowOffsetY = 10 * k; c.fillStyle = '#fff'; c.fillRect(-dw / 2 - pd, -dh / 2 - pd, dw + 2 * pd, dh + pd + bt); c.restore(); }
+    else if (S.shadow && !clip) { c.save(); c.shadowColor = S.shadowC; c.shadowBlur = 40 * k; c.shadowOffsetY = 16 * k; c.fillStyle = '#fff'; rr(c, -dw / 2, -dh / 2, dw, dh, S.radius * k); c.fill(); c.restore(); }
+    c.save();
+    if (S.radius > 0 && !clip) { rr(c, -dw / 2, -dh / 2, dw, dh, S.radius * k); c.clip(); }
+    if (it.h) { const sc = Math.max(dw / iw(img), dh / ih(img)), sw = dw / sc, sh = dh / sc; c.drawImage(img, (iw(img) - sw) / 2, (ih(img) - sh) / 2, sw, sh, -dw / 2, -dh / 2, dw, dh); }
+    else c.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+    c.restore();
+    if (S.borderW > 0 && !clip) { c.strokeStyle = S.border; c.lineWidth = S.borderW * k; rr(c, -dw / 2, -dh / 2, dw, dh, S.radius * k); c.stroke(); }
+    if (it.refl) { c.globalAlpha = Math.max(0, it.al) * .22; c.translate(0, dh / 2); c.scale(1, -1); c.drawImage(img, -dw / 2, -dh, dw, dh); }
+    c.restore();
+  }
+  if (L === 'circle' && fr > 1e-3) { c.strokeStyle = S.labelColor; c.lineWidth = 6 * k; c.beginPath(); c.arc(cx, cy, fr * .62 * Math.hypot(clip.w, clip.h), 0, 7); c.stroke(); }
+  c.restore();
+  if (L === 'full') { const g = c.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); c.fillStyle = g; c.fillRect(0, H * .45, W, H * .55); }
+}
+
+const tx = (content, y, size, color, anim, delay, o) => mkB(Object.assign({ content, y, size, color, anim, delay }, o));
+const ic = (content, x, y, size, anim, delay, o) => mkB(Object.assign({ type: 'icon', content, x, y, size, anim, delay, bold: false }, o));
+const BASE = { layout: 'carousel', hold: 1.55, trans: .45, cardW: 69, sideScale: 85, spacing: 95, cardY: 47, radius: 0, shadow: false, shadowC: 'rgba(0,0,0,.35)', border: '#000', borderW: 0, labelSize: 70, labelY: 72.5, labelColor: '#1e1e1e', labelMode: 'fade', labelStroke: '', tshadow: false, blocksTop: false, bg2: '', bgColor: '#e8e8ec', font: 'Arial' };
+const STYLES = [
+  { n: '1 · Classic Carousel (mẫu gốc)', g: ['#e8e8ec'], ink: '#1e1e1e', set: {}, blocks: () => [
+    tx('TD CASA  |  BESPOKE INTERIORS', 3.5, 40, '#1e1e1e', 'fade', 0), tx('16.11 — 21.12', 11.5, 40, '#1e1e1e', 'fade', .2),
+    tx('GRAND OPENING', 87.5, 52, '#1e1e1e', 'up', .4), tx('60 Phùng Khắc Khoan - td-casa.com', 91.5, 30, '#1e1e1e', 'up', .6),
+    ic('✨', 20, 87.5, 56, 'pop', .9), ic('✨', 80, 87.5, 56, 'pop', 1.1)] },
+  { n: '2 · Swipe Deck (bài bay)', g: ['#fff1e6', '#f6cdb2'], ink: '#3a1f12', set: { layout: 'stack', bgColor: '#fff1e6', bg2: '#f6cdb2', font: 'Georgia', trans: .6, cardW: 70, cardY: 46, radius: 28, shadow: true, labelY: 82, labelSize: 64, labelColor: '#3a1f12', labelMode: 'slide' }, blocks: () => [
+    tx('NEW ARRIVALS', 7, 54, '#3a1f12', 'down', 0), tx('Vuốt để khám phá bộ sưu tập', 13, 30, '#7a5a48', 'fade', .3, { bold: false }),
+    tx('MUA NGAY ➜', 93, 44, '#c4551d', 'pulse', .5), ic('👆', 86, 15, 70, 'float', .5)] },
+  { n: '3 · Feed Dọc (cuộn)', g: ['#0d1b2a', '#1b3a5c'], ink: '#ffffff', set: { layout: 'vertical', bgColor: '#0d1b2a', bg2: '#1b3a5c', font: 'Verdana', trans: .5, cardY: 50, radius: 30, shadow: true, labelY: 95, labelSize: 50, labelColor: '#ffd166', blocksTop: true, tshadow: true }, blocks: () => [
+    tx('SOFA COLLECTION', 5, 46, '#ffffff', 'left', 0), tx('Cuộn xem từng mẫu', 9.5, 28, '#cfd8e3', 'fade', .4, { bold: false }), ic('👇', 90, 94, 60, 'float', .5)] },
+  { n: '4 · Full Ken Burns', g: ['#222222', '#6b5b4b'], ink: '#ffffff', set: { layout: 'full', bgColor: '#000000', font: 'Georgia', trans: .9, labelY: 80, labelSize: 120, labelColor: '#ffffff', labelMode: 'slide', blocksTop: true, tshadow: true }, blocks: () => [
+    tx('BỘ SƯU TẬP 2026', 9, 50, '#ffffff', 'type', 0), tx('Thiết kế may đo theo không gian của bạn', 15, 30, '#ffffff', 'fade', .8, { bold: false }),
+    tx('td-casa.com', 94, 36, '#ffffff', 'up', .5), ic('✨', 88, 9, 56, 'spin', .3)] },
+  { n: '5 · Split Panel', g: ['#f4efe6'], ink: '#1d1d1d', set: { layout: 'split', bgColor: '#f4efe6', font: 'Georgia', trans: .55, labelY: 76, labelSize: 110, labelColor: '#1d1d1d', labelMode: 'slide' }, blocks: () => [
+    tx('TD CASA — BESPOKE', 65, 32, '#8a6a3d', 'fade', 0), tx('Ưu đãi đến 21.12', 90, 34, '#555555', 'up', .3, { bold: false }),
+    ic('⭐', 90, 65, 50, 'spin', .4), ic('⭐', 10, 65, 50, 'spin', .6)] },
+  { n: '6 · Coverflow Gương', g: ['#14141c', '#30304a'], ink: '#f7c948', set: { layout: 'coverflow', bgColor: '#14141c', bg2: '#30304a', font: 'Trebuchet MS', trans: .6, cardW: 58, cardY: 42, radius: 18, labelY: 79, labelSize: 84, labelColor: '#f7c948' }, blocks: () => [
+    tx('SIGNATURE SOFA', 8, 52, '#ffffff', 'zoom', 0), tx('Chạm là mê — ưu đãi giới hạn', 13.5, 28, '#bbbbbb', 'fade', .4, { bold: false }),
+    ic('✨', 18, 8, 50, 'float', .5), ic('✨', 82, 8, 50, 'float', .8), tx('XEM CHI TIẾT', 92, 36, '#f7c948', 'pulse', .6)] },
+  { n: '7 · Polaroid Rơi', g: ['#d8c29a', '#b99e6f'], ink: '#3b2a14', set: { layout: 'polaroid', bgColor: '#d8c29a', bg2: '#b99e6f', font: 'Georgia', trans: .7, cardW: 64, cardY: 44, labelY: 85, labelSize: 76, labelColor: '#3b2a14', labelMode: 'slide' }, blocks: () => [
+    tx('Khoảnh khắc đẹp', 8, 56, '#3b2a14', 'pop', 0), tx('mỗi góc nhà một câu chuyện', 13.5, 30, '#5a4527', 'fade', .4, { bold: false }),
+    ic('📌', 20, 22, 70, 'pop', .5), ic('📌', 80, 22, 70, 'pop', .7), tx('#TDCASA', 93, 34, '#3b2a14', 'fade', .8)] },
+  { n: '8 · Bánh Xe Vòng Cung', g: ['#0f2027', '#2c5364'], ink: '#9be7ff', set: { layout: 'wheel', bgColor: '#0f2027', bg2: '#2c5364', font: 'Verdana', trans: .7, cardW: 52, cardY: 40, radius: 22, shadow: true, labelY: 72, labelSize: 86, labelColor: '#9be7ff' }, blocks: () => [
+    tx('XOAY & CHỌN', 8, 52, '#ffffff', 'left', 0), tx('Mỗi mẫu một phong cách riêng', 13, 28, '#b8d4e0', 'fade', .4, { bold: false }), ic('🛋️', 50, 91, 80, 'float', .3)] },
+  { n: '9 · Mở Vòng Tròn', g: ['#ff5e62', '#ff9966'], ink: '#ffffff', set: { layout: 'circle', bgColor: '#ff5e62', bg2: '#ff9966', font: 'Impact', trans: .9, radius: 40, cardY: 50, labelY: 84, labelSize: 110, labelColor: '#ffffff', labelMode: 'slide' }, blocks: () => [
+    tx('SALE', 9, 110, '#ffffff', 'zoom', 0), tx('CUỐI NĂM', 17, 56, '#ffffff', 'up', .3), tx('Giảm đến 45%', 93, 44, '#ffffff', 'pulse', .6),
+    ic('🔥', 14, 9, 90, 'pop', .2), ic('🔥', 86, 9, 90, 'pop', .4)] },
+  { n: '10 · Dải Chéo Street', g: ['#ffe14d', '#ffc400'], ink: '#111111', set: { layout: 'diag', bgColor: '#ffe14d', bg2: '#ffc400', font: 'Impact', trans: .5, cardW: 62, cardY: 48, radius: 10, borderW: 6, border: '#111111', shadow: true, labelY: 84, labelSize: 96, labelColor: '#111111', labelMode: 'slide' }, blocks: () => [
+    tx('STREET SALE', 8, 100, '#111111', 'left', 0), tx('GIẢM SÂU — SỐ LƯỢNG CÓ HẠN', 15, 32, '#111111', 'fade', .4),
+    ic('⚡', 12, 93, 80, 'pulse', .3), ic('⚡', 88, 93, 80, 'pulse', .5), tx('XEM NGAY', 93, 44, '#111111', 'fade', .6)] }
+];
+function applyStyle(i) {
+  const s = STYLES[i];
+  Object.assign(S, BASE, s.set); blocks = s.blocks();
+  syncers.forEach(f => f());
+  $('#bgColor').value = S.bgColor; $('#bgColor2').value = S.bg2 || S.bgColor; $('#bgGrad').checked = !!S.bg2;
+  $('#labelColor').value = S.labelColor; fontSel.value = S.font;
+  document.querySelectorAll('#styles button').forEach((b, j) => b.classList.toggle('on', j === i));
+  renderBlocks(); curT = 0; setPlaying(true); redraw();
+}
+STYLES.forEach((s, i) => {
+  const b = bEl('button', i === 0 ? 'on' : '', s.n);
+  b.style.background = s.g[1] ? `linear-gradient(135deg,${s.g[0]},${s.g[1]})` : s.g[0]; b.style.color = s.ink;
+  b.onclick = () => applyStyle(i); $('#styles').append(b);
+});
+addEventListener('resize', fitStage);
+renderBlocks();
+
+/* ------------------------- KHỞI TẠO: CARD MẪU ------------------------- */
+function demoCard(title, color, label) {
+  const c = document.createElement("canvas"); c.width = 900; c.height = 820;
+  const g = c.getContext("2d");
+  const gr = g.createLinearGradient(0, 0, 900, 820); gr.addColorStop(0, "#f7e6dc"); gr.addColorStop(1, "#e9c9b8");
+  g.fillStyle = gr; g.fillRect(0, 0, 900, 820);
+  g.fillStyle = "#111"; g.font = "700 96px Arial"; g.textAlign = "center"; g.fillText("SOFA", 450, 150);
+  g.font = "800 150px Arial"; g.fillText(title, 450, 290);
+  g.fillStyle = color; rr(g, 150, 450, 600, 230, 80); g.fill();
+  rr(g, 100, 520, 140, 200, 50); g.fill(); rr(g, 660, 520, 140, 200, 50); g.fill();
+  const url = c.toDataURL("image/png");
+  return new Promise(res => { const im = new Image(); im.onload = () => res({ img: im, label, name: title, url }); im.src = url; });
+}
+(async () => {
+  cards = await Promise.all([
+    demoCard("MARSH", "#a3202c", "-10%"), demoCard("CHILI", "#e0a257", "-10%"),
+    demoCard("ARLEN", "#cbbfa9", "-20%"), demoCard("TORRI", "#6d3a26", "-45%")
+  ]);
+  renderList(); applySize(); t0 = performance.now(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
